@@ -1,0 +1,17 @@
+{
+  "name": "usmc-barracks-inspection",
+  "version": "1.0.0",
+  "description": "Hand-drawn cartoon USMC Barracks Field Day Inspection game (Android Capacitor wrapper)",
+  "private": true,
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.0"
+  }
+}
