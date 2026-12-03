@@ -1,54 +1,43 @@
-name: Build Android Debug APK
+name: Build Android APK
 
 on:
   push:
     branches:
       - main
+      - master
   workflow_dispatch:
 
 jobs:
-  build-android:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Set up JDK 17
+      - name: Set up Java 17 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www web assets
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Ensure updated index.html is in www
         run: |
           mkdir -p www
-          if [ -f "www/index.html" ]; then
-            echo "Found www/index.html"
-          elif [ -f "index.html" ]; then
-            cp index.html www/index.html
-          elif [ -f "usmc_barracks_room.html" ]; then
-            cp usmc_barracks_room.html www/index.html
-          else
-            echo "Error: Could not find www/index.html, index.html, or usmc_barracks_room.html in repo root."
-            ls -la
-            exit 1
+          if [ -f index.html ]; then
+            cp -f index.html www/index.html
           fi
 
-      - name: Initialize Capacitor project and install dependencies
-        run: |
-          if [ ! -f "package.json" ]; then
-            npm init -y
-          fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "Field Day Inspection" "com.usmc.fieldday" --web-dir www
-          fi
+      - name: Install Capacitor dependencies
+        run: npm install
 
       - name: Add Android platform and sync web assets
         run: |
@@ -57,14 +46,44 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Replace Android launcher icons with custom icon
+        run: |
+          ICON_SRC=""
+          if [ -f "assets/icons/icon-512.png" ]; then
+            ICON_SRC="assets/icons/icon-512.png"
+          elif [ -f "icon.png" ]; then
+            ICON_SRC="icon.png"
+          fi
+          if [ -n "$ICON_SRC" ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "android/app/src/main/res/$d"
+              cp -f "$ICON_SRC" "android/app/src/main/res/$d/ic_launcher.png"
+              cp -f "$ICON_SRC" "android/app/src/main/res/$d/ic_launcher_round.png"
+              cp -f "$ICON_SRC" "android/app/src/main/res/$d/ic_launcher_foreground.png"
+            done
+          fi
+
+      - name: Configure landscape orientation in AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q 'android:screenOrientation' "$MANIFEST"; then
+            sed -i 's/android:exported="true"/android:exported="true" android:screenOrientation="sensorLandscape"/' "$MANIFEST"
+          fi
+
+      - name: Build Debug APK with Gradle
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload Debug APK artifact
+      - name: Rename APK for easy download
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk usmc-barracks-inspection.apk
+
+      - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: field-day-inspection-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: usmc-barracks-inspection-apk
+          path: usmc-barracks-inspection.apk
+          retention-days: 30
