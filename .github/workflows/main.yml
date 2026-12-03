@@ -51,6 +51,11 @@ jobs:
           if [ -d "assets" ]; then
             cp -r assets www/
           fi
+          for img in *.png *.jpg *.jpeg *.webp *.svg; do
+            if [ -f "$img" ]; then
+              cp "$img" www/
+            fi
+          done
           ls -la www
 
       - name: Initialize Capacitor project if needed
@@ -79,6 +84,65 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Force landscape orientation in AndroidManifest.xml
+        run: |
+          python3 - << 'PY'
+          import re
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              content = f.read()
+          if "android:screenOrientation=" in content:
+              content = re.sub(
+                  r'android:screenOrientation="[^"]*"',
+                  'android:screenOrientation="sensorLandscape"',
+                  content
+              )
+          else:
+              content = content.replace(
+                  'android:name=".MainActivity"',
+                  'android:name=".MainActivity"\n            android:screenOrientation="sensorLandscape"',
+                  1
+              )
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(content)
+          print("Updated AndroidManifest.xml with sensorLandscape")
+          PY
+
+      - name: Apply custom Android launcher icon
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil
+          python3 - << 'PY'
+          import os, shutil
+          from PIL import Image
+
+          candidates = ["icon-512.png", "icon-192.png", "apple-touch-icon.png", "favicon.png"]
+          src = next((c for c in candidates if os.path.exists(c)), None)
+          if not src:
+              raise SystemExit("ERROR: No icon PNG found in repository root.")
+
+          res_dir = "android/app/src/main/res"
+          anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+          if os.path.isdir(anydpi_dir):
+              shutil.rmtree(anydpi_dir)
+
+          im = Image.open(src).convert("RGBA")
+          densities = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in densities.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = im.resize((size, size), Image.LANCZOS)
+              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                  resized.save(os.path.join(out_dir, name), "PNG")
+          print(f"Applied custom launcher icon from {src} to all Android mipmap densities.")
+          PY
 
       - name: Build Debug APK
         working-directory: android
