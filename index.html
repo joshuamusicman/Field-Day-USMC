@@ -680,16 +680,18 @@
       };
 
       // =========================================================================
-      // 1B. LAYERED 16-BIT CHIPTUNE MARINES' HYMN (4-STAGE PROGRESSIVE MIX)
+      // 1B. LAYERED 16-BIT MARINES' HYMN (LAG-FREE HARDWARE LOOKAHEAD SCHEDULER)
       // =========================================================================
       const BGM = {
         enabled: true,
         timer: null,
         step: 0,
         phraseCount: 0,
+        nextNoteTime: 0,
         snareBuf: null,
+        lookaheadSec: 0.25,
+        schedulerMs: 50,
         // [leadHz, harmonyHz, bassHz, beats, drum ('k'=kick, 's'=snare, 'b'=both, 'r'=snare roll)]
-        // 4 phrases of 16 steps/beats each = 64 beats total
         score: [
           // Phrase 1 (From the Halls of Montezuma...)
           [261.63, 196.00, 130.81, 0.5, 's'], [329.63, 261.63, 130.81, 0.5, 's'],
@@ -739,7 +741,7 @@
           this.snareBuf = buf;
           return buf;
         },
-        triggerSnare(ctx, when, vol = 0.14) {
+        triggerSnare(ctx, when, vol = 0.13) {
           const noise = ctx.createBufferSource();
           noise.buffer = this.ensureSnareBuf(ctx);
           const bp = ctx.createBiquadFilter();
@@ -752,7 +754,6 @@
           noise.connect(bp).connect(ng).connect(ctx.destination);
           noise.start(when);
 
-          // Snare drum body snap
           const body = ctx.createOscillator();
           const bg = ctx.createGain();
           body.type = 'triangle';
@@ -764,120 +765,126 @@
           body.start(when);
           body.stop(when + 0.065);
         },
-        playDrum(ctx, type, now) {
+        playDrum(ctx, type, when) {
           if (type === 'k' || type === 'b') {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(145, now);
-            osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
-            g.gain.setValueAtTime(0.18, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.frequency.setValueAtTime(145, when);
+            osc.frequency.exponentialRampToValueAtTime(42, when + 0.11);
+            g.gain.setValueAtTime(0.18, when);
+            g.gain.exponentialRampToValueAtTime(0.001, when + 0.13);
             osc.connect(g).connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.14);
+            osc.start(when);
+            osc.stop(when + 0.14);
           }
           if (type === 's' || type === 'b') {
-            this.triggerSnare(ctx, now, 0.13);
+            this.triggerSnare(ctx, when, 0.13);
           }
           if (type === 'r') {
-            // Classic 3-hit military snare pickup roll!
-            this.triggerSnare(ctx, now, 0.09);
-            this.triggerSnare(ctx, now + 0.075, 0.11);
-            this.triggerSnare(ctx, now + 0.15, 0.14);
+            this.triggerSnare(ctx, when, 0.09);
+            this.triggerSnare(ctx, when + 0.075, 0.11);
+            this.triggerSnare(ctx, when + 0.15, 0.14);
           }
         },
-        playStep(lead, harm, bass, durSec, drum, stage) {
-          const ctx = SFX.ensure();
-          if (!ctx || !this.enabled || SFX.muted) return;
-          const now = ctx.currentTime;
-
-          // LAYER 1 (Always): 16-bit Square Lead
+        scheduleStep(ctx, when, lead, harm, bass, durSec, drum, stage) {
+          // LAYER 1: 16-bit Square Lead
           if (lead > 0) {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'square';
-            osc.frequency.setValueAtTime(lead, now);
-            g.gain.setValueAtTime(0.042, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.88);
+            osc.frequency.setValueAtTime(lead, when);
+            g.gain.setValueAtTime(0.042, when);
+            g.gain.exponentialRampToValueAtTime(0.001, when + durSec * 0.88);
             osc.connect(g).connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + durSec * 0.90);
+            osc.start(when);
+            osc.stop(when + durSec * 0.90);
           }
 
-          // LAYER 1b (Always): Punchy Triangle March Bass
+          // LAYER 1b: Punchy Triangle March Bass
           if (bass > 0) {
             const bOsc = ctx.createOscillator();
             const bg = ctx.createGain();
             bOsc.type = 'triangle';
-            bOsc.frequency.setValueAtTime(bass, now);
-            bg.gain.setValueAtTime(0.085, now);
-            bg.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.82);
+            bOsc.frequency.setValueAtTime(bass, when);
+            bg.gain.setValueAtTime(0.085, when);
+            bg.gain.exponentialRampToValueAtTime(0.001, when + durSec * 0.82);
             bOsc.connect(bg).connect(ctx.destination);
-            bOsc.start(now);
-            bOsc.stop(now + durSec * 0.85);
+            bOsc.start(when);
+            bOsc.stop(when + durSec * 0.85);
           }
 
-          // LAYER 2 (Stage 1+): Rich Warm Chiptune Harmony Voice (filtered sawtooth)
+          // LAYER 2 (Stage 1+): Warm Filtered Sawtooth Harmony Voice
           if (stage >= 1 && harm > 0) {
             const hOsc = ctx.createOscillator();
             const hFlt = ctx.createBiquadFilter();
             const hg = ctx.createGain();
             hOsc.type = 'sawtooth';
-            hOsc.frequency.setValueAtTime(harm, now);
+            hOsc.frequency.setValueAtTime(harm, when);
             hFlt.type = 'lowpass';
-            hFlt.frequency.setValueAtTime(1400, now);
-            hg.gain.setValueAtTime(0.044, now);
-            hg.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.86);
+            hFlt.frequency.setValueAtTime(1400, when);
+            hg.gain.setValueAtTime(0.044, when);
+            hg.gain.exponentialRampToValueAtTime(0.001, when + durSec * 0.86);
             hOsc.connect(hFlt).connect(hg).connect(ctx.destination);
-            hOsc.start(now);
-            hOsc.stop(now + durSec * 0.88);
+            hOsc.start(when);
+            hOsc.stop(when + durSec * 0.88);
           }
 
           // LAYER 3 (Stage 2+): Crisp Marching Snare & Boomy Bass Drum
           if (stage >= 2 && drum) {
-            this.playDrum(ctx, drum, now);
+            this.playDrum(ctx, drum, when);
           }
 
           // LAYER 4 (Stage 3): High-Register Chiptune Brass / Arp Fanfare Accents
           if (stage >= 3 && lead > 0 && (drum === 'k' || drum === 'b')) {
             const notes = [lead * 1.5, lead * 2];
-            notes.forEach((nFreq, idx) => {
-              const t0 = now + idx * 0.055;
+            for (let nIdx = 0; nIdx < notes.length; nIdx++) {
+              const t0 = when + nIdx * 0.055;
               const fOsc = ctx.createOscillator();
               const fg = ctx.createGain();
               fOsc.type = 'square';
-              fOsc.frequency.setValueAtTime(nFreq, t0);
+              fOsc.frequency.setValueAtTime(notes[nIdx], t0);
               fg.gain.setValueAtTime(0.032, t0);
               fg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
               fOsc.connect(fg).connect(ctx.destination);
               fOsc.start(t0);
               fOsc.stop(t0 + 0.16);
-            });
+            }
           }
         },
-        tick() {
+        scheduler() {
           if (!this.enabled || SFX.muted) return;
-          const idx = this.step % this.score.length;
-          const [lead, harm, bass, beats, drum] = this.score[idx];
-          // Advance arrangement stage every phrase (16 steps = ~4s) so all 4 layers build smoothly during play!
-          const phraseIdx = idx < 16 ? 0 : idx < 32 ? 1 : idx < 45 ? 2 : 3;
-          const stage = (this.phraseCount + phraseIdx) % 4;
-          const beatMs = 245;
-          this.playStep(lead, harm, bass, (beats * beatMs) / 1000, drum, stage);
-          this.step++;
-          if (this.step >= this.score.length) {
-            this.step = 0;
-            this.phraseCount = (this.phraseCount + 1) % 4;
+          const ctx = SFX.ensure();
+          if (!ctx || ctx.state !== 'running') return;
+          // If app was backgrounded or paused, snap clock cleanly without bursting notes
+          if (this.nextNoteTime < ctx.currentTime - 0.1) {
+            this.nextNoteTime = ctx.currentTime + 0.05;
           }
-          this.timer = setTimeout(() => this.tick(), beats * beatMs);
+          const beatSec = 0.245;
+          while (this.nextNoteTime < ctx.currentTime + this.lookaheadSec) {
+            const idx = this.step % this.score.length;
+            const [lead, harm, bass, beats, drum] = this.score[idx];
+            const phraseIdx = idx < 16 ? 0 : idx < 32 ? 1 : idx < 45 ? 2 : 3;
+            const stage = (this.phraseCount + phraseIdx) % 4;
+            const durSec = beats * beatSec;
+            this.scheduleStep(ctx, this.nextNoteTime, lead, harm, bass, durSec, drum, stage);
+            this.nextNoteTime += durSec;
+            this.step++;
+            if (this.step >= this.score.length) {
+              this.step = 0;
+              this.phraseCount = (this.phraseCount + 1) % 4;
+            }
+          }
         },
         start() {
           if (this.timer || !this.enabled || SFX.muted) return;
-          this.tick();
+          const ctx = SFX.ensure();
+          if (ctx) this.nextNoteTime = ctx.currentTime + 0.06;
+          this.timer = setInterval(() => this.scheduler(), this.schedulerMs);
+          this.scheduler();
         },
         stop() {
-          if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+          if (this.timer) { clearInterval(this.timer); this.timer = null; }
         },
         toggle() {
           this.enabled = !this.enabled;
@@ -2796,6 +2803,8 @@
         }
       }
 
+      let victoryOpenedAt = 0;
+
       function checkVictory() {
         if (!state.game.active || state.game.completed) return;
         if (state.game.unsatsFound >= state.game.targetUnsats && state.game.miceStomped >= state.game.targetUnsats) {
@@ -2825,7 +2834,12 @@
           const mNote = currentMarine && currentMarine.victoryComment ? `${currentMarine.victoryComment} ` : '';
           victorySummary.textContent = `${mNote}(${catLabel} · Busted: ${busted}.)`;
           updateGameHud();
+          victoryOpenedAt = performance.now();
+          victoryOverlay.style.pointerEvents = 'none';
           victoryOverlay.classList.remove('hidden');
+          setTimeout(() => {
+            victoryOverlay.style.pointerEvents = 'auto';
+          }, 550);
           SFX.playBoing(true);
         }
       }
@@ -4772,7 +4786,10 @@
         if (introActive) { introActive = false; introOverlay.classList.add('hidden'); }
         startNewRound();
       });
-      document.getElementById('btnPlayAgain').addEventListener('click', () => startNewRound());
+      document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        if (performance.now() - victoryOpenedAt < 600) return;
+        startNewRound();
+      });
       document.getElementById('btnRecords').addEventListener('click', () => {
         renderRecordsModal();
         recordsModal.classList.remove('hidden');
@@ -4787,7 +4804,10 @@
         if (introActive) { introActive = false; introOverlay.classList.add('hidden'); }
         startNewRound();
       });
-      document.getElementById('btnVictoryClose').addEventListener('click', () => victoryOverlay.classList.add('hidden'));
+      document.getElementById('btnVictoryClose').addEventListener('click', () => {
+        if (performance.now() - victoryOpenedAt < 600) return;
+        victoryOverlay.classList.add('hidden');
+      });
       btnRevealStates.addEventListener('click', () => {
         const hidden = stateTogglesEl.classList.toggle('hidden');
         btnRevealStates.textContent = hidden ? 'Show Toggles' : 'Hide Toggles';
