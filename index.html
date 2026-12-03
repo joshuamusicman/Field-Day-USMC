@@ -188,19 +188,19 @@
       </button>
     </div>
 
-    <!-- Full-Size Special Dialogue Illustration Modal (Enlarged for full-screen impact) -->
-    <div id="specialArtModal" class="hidden absolute inset-0 z-50 bg-black/90 flex items-center justify-center p-2 sm:p-3 cursor-pointer">
-      <div class="bg-[#f6f0e1] text-[#221e1f] comic-border rounded-xl w-[95vw] max-w-5xl max-h-[96dvh] overflow-hidden p-2 sm:p-3 shadow-2xl flex flex-col gap-1.5">
-        <div class="flex items-center justify-between gap-2 px-1">
+    <!-- Full-Size Special Dialogue Illustration Modal (Android Safe-Area & No Crop) -->
+    <div id="specialArtModal" style="padding: max(24px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));" class="hidden absolute inset-0 z-50 bg-black/90 flex items-center justify-center cursor-pointer">
+      <div class="bg-[#f6f0e1] text-[#221e1f] comic-border rounded-xl w-full max-w-4xl h-full max-h-[88dvh] overflow-hidden p-2 sm:p-3 shadow-2xl flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2 px-1 shrink-0">
           <span id="specialArtTitle" class="font-hand text-base sm:text-xl font-bold text-[#a82828] truncate">INSPECTION EVIDENCE</span>
-          <button id="btnCloseSpecialArt" type="button" class="comic-btn shrink-0 px-3 py-1 rounded text-xs font-bold bg-[#221e1f] text-[#f6d365]">Close ✕</button>
+          <button id="btnCloseSpecialArt" type="button" class="comic-btn shrink-0 px-3 py-1 rounded text-xs font-bold bg-[#221e1f] text-[#f6d365]">Close &#x2715;</button>
         </div>
-        <div class="flex-1 min-h-0 flex items-center justify-center bg-[#1c1917] rounded-lg border-2 border-[#221e1f] overflow-hidden">
-          <img id="specialArtFullImg" src="" alt="Inspection Evidence" class="w-full h-full max-h-[76dvh] sm:max-h-[80dvh] object-contain select-none" />
+        <div class="flex-1 min-h-0 flex items-center justify-center bg-[#1c1917] rounded-lg border-2 border-[#221e1f] overflow-hidden p-1">
+          <img id="specialArtFullImg" src="" alt="Inspection Evidence" class="max-w-full max-h-full w-auto h-auto object-contain select-none" />
         </div>
-        <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center justify-between gap-2 px-1 shrink-0">
           <p id="specialArtCaption" class="font-hand text-sm sm:text-lg leading-tight text-stone-900 flex-1 text-center"></p>
-          <span id="specialArtHint" class="hidden shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#4b5d3b] animate-pulse">Tap screen ▶</span>
+          <span id="specialArtHint" class="hidden shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#4b5d3b] animate-pulse">Tap screen &#x25B6;</span>
         </div>
       </div>
     </div>
@@ -2754,18 +2754,7 @@
       }
 
       function updateGameHud() {
-
-        const looseMain = state.rats.filter((r) => r.room === 'main_room').length;
-        const looseBath = state.rats.filter((r) => r.room === 'bathroom').length;
-        if (looseMain + looseBath > 0) {
-          mouseAlertEl.classList.remove('hidden');
-          const parts = [];
-          if (looseMain) parts.push(`${looseMain} in Main Room`);
-          if (looseBath) parts.push(`${looseBath} in Head`);
-          mouseAlertText.textContent = `🐭 Loose mouse (${parts.join(', ')})! Click to stomp!`;
-        } else {
-          mouseAlertEl.classList.add('hidden');
-        }
+        if (mouseAlertEl) mouseAlertEl.classList.add('hidden');
       }
 
       const RECORDS_STORAGE_KEY = 'usmc_field_day_records_v1';
@@ -3521,15 +3510,29 @@
         btnDialogueArt.addEventListener('click', (e) => {
           e.stopPropagation();
           if (!activeDialogueImage) return;
-          specialArtTitle.textContent = `${dialogueSpeaker.textContent} · SPECIAL INSPECTION PHOTO`;
-          specialArtFullImg.src = activeDialogueImage;
-          specialArtCaption.textContent = dialogueText.textContent;
-          specialArtModal.classList.remove('hidden');
+          openSpecialArtModal(
+            `${dialogueSpeaker.textContent} · SPECIAL INSPECTION PHOTO`,
+            activeDialogueImage,
+            dialogueText.textContent,
+            false
+          );
         });
       }
       const specialArtHint = document.getElementById('specialArtHint');
+      let specialArtOpenedAt = 0;
 
-      function closeSpecialArtModal() {
+      function openSpecialArtModal(title, imgSrc, caption, showHint = false) {
+        if (!specialArtModal) return;
+        specialArtOpenedAt = performance.now();
+        specialArtTitle.textContent = title;
+        specialArtFullImg.src = imgSrc;
+        specialArtCaption.textContent = caption;
+        if (specialArtHint) specialArtHint.classList.toggle('hidden', !showHint);
+        specialArtModal.classList.remove('hidden');
+      }
+
+      function closeSpecialArtModal(force = false) {
+        if (!force && (performance.now() - specialArtOpenedAt) < 350) return;
         specialArtModal.classList.add('hidden');
         if (specialArtHint) specialArtHint.classList.add('hidden');
         if (waitingForBriefingPhotoTap) {
@@ -3547,12 +3550,12 @@
       if (btnCloseSpecialArt) {
         btnCloseSpecialArt.addEventListener('click', (e) => {
           e.stopPropagation();
-          closeSpecialArtModal();
+          closeSpecialArtModal(true);
         });
       }
       if (specialArtModal) {
         specialArtModal.addEventListener('click', () => {
-          closeSpecialArtModal();
+          closeSpecialArtModal(false);
         });
       }
 
@@ -3680,10 +3683,12 @@
         if (line) {
           showDialogue(line.speaker, line.text, { image: line.image || null });
           if (isUnsat && line.image && specialArtModal) {
-            specialArtTitle.textContent = `${formatSpeakerName(line.speaker)} · ${currentMarine ? currentMarine.name.toUpperCase() : 'INSPECTION'}`;
-            specialArtFullImg.src = line.image;
-            specialArtCaption.textContent = line.text;
-            specialArtModal.classList.remove('hidden');
+            openSpecialArtModal(
+              `${formatSpeakerName(line.speaker)} · ${currentMarine ? currentMarine.name.toUpperCase() : 'INSPECTION'}`,
+              line.image,
+              line.text,
+              false
+            );
           }
         }
         renderSidebar();
@@ -4969,11 +4974,12 @@
             briefingPhotoPending = null;
             waitingForBriefingPhotoTap = true;
             SFX.playPop(true);
-            specialArtTitle.textContent = 'SGT BLACK · LIVES OFF BASE';
-            specialArtFullImg.src = imgSrc;
-            specialArtCaption.textContent = 'Sgt Black relaxing off base while Field Day happens in the barracks.';
-            if (specialArtHint) specialArtHint.classList.remove('hidden');
-            specialArtModal.classList.remove('hidden');
+            openSpecialArtModal(
+              'SGT BLACK · LIVES OFF BASE',
+              imgSrc,
+              'Sgt Black relaxing off base while Field Day happens in the barracks.',
+              true
+            );
             return;
           }
           if (preRoundIndex < preRoundLines.length - 1) {
