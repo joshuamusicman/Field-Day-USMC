@@ -153,18 +153,56 @@
       </button>
     </div>
 
-    <!-- High-Contrast Bottom-Edge Speech Bar (solid dark background, sits over lower floor edge so it NEVER blocks items!) -->
-    <div id="dialogueBox" style="background: rgba(20, 17, 16, 0.96);" class="pointer-events-none absolute safe-bottom left-1/2 -translate-x-1/2 z-20 w-[86vw] max-w-xl transition-all duration-200 opacity-0 translate-y-2 flex items-center gap-2.5 border-2 border-[#f6d365] rounded-xl px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.85)]">
+    <!-- Bottom-Left SGTMAJ & SSGT Notification Icon Bubbles -->
+    <div id="notifDock" class="absolute safe-bottom safe-left z-20 flex items-center gap-2">
+      <button id="btnNotifSgtMaj" type="button" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#292524] border-2 border-[#d4a64a] shadow-[0_4px_14px_rgba(0,0,0,0.8)] overflow-visible transition-transform active:scale-95" title="SgtMaj Mitchell Radio / Dialogue">
+        <div class="w-full h-full rounded-full overflow-hidden">
+          <img src="extracted_img_9.png" alt="SgtMaj" class="w-full h-full object-cover object-top select-none" />
+        </div>
+        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.2 rounded bg-[#221e1f] border border-[#d4a64a] text-[7px] font-bold text-[#f6d365] tracking-tight leading-tight whitespace-nowrap">SGTMAJ Mitchell</span>
+        <span id="badgeSgtMaj" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#dc2626] border-2 border-[#fffaf0] text-white text-[11px] font-extrabold flex items-center justify-center animate-bounce shadow">!</span>
+      </button>
+      <button id="btnNotifSSgt" type="button" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#292524] border-2 border-[#d4a64a] shadow-[0_4px_14px_rgba(0,0,0,0.8)] overflow-visible transition-transform active:scale-95" title="SSgt Radio / Dialogue">
+        <div class="w-full h-full rounded-full overflow-hidden">
+          <img src="extracted_img_10.png" alt="SSgt" class="w-full h-full object-cover object-top select-none" />
+        </div>
+        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.2 rounded bg-[#221e1f] border border-[#d4a64a] text-[8px] font-bold text-[#f6d365] tracking-wider leading-tight">SSGT</span>
+        <span id="badgeSSgt" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#dc2626] border-2 border-[#fffaf0] text-white text-[11px] font-extrabold flex items-center justify-center animate-bounce shadow">!</span>
+      </button>
+    </div>
+
+    <!-- High-Contrast Bottom-Edge Speech Bar (opens on room intro or when clicking SGTMAJ / SSGT notification icon) -->
+    <div id="dialogueBox" style="background: rgba(20, 17, 16, 0.96);" class="pointer-events-none absolute safe-bottom left-1/2 -translate-x-1/2 z-20 w-[74vw] sm:w-[68vw] max-w-xl transition-all duration-200 opacity-0 translate-y-2 flex items-center gap-2.5 border-2 border-[#f6d365] rounded-xl px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.85)]">
       <div id="charPortraitWrap" class="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#292524] border-2 border-[#f6d365] overflow-hidden flex items-start justify-center">
         <img id="charPortraitImg" src="" alt="Speaker" class="w-full h-full object-cover object-top select-none" />
       </div>
       <div class="min-w-0 flex-1">
-        <span id="dialogueSpeaker" class="block text-[10px] font-bold tracking-wider text-[#f6d365] uppercase leading-none mb-0.5">SGTMAJ</span>
+        <span id="dialogueSpeaker" class="block text-[10px] font-bold tracking-wider text-[#f6d365] uppercase leading-none mb-0.5">SGTMAJ Mitchell</span>
         <p id="dialogueText" class="font-hand text-sm sm:text-base leading-tight text-[#fffaf0]"></p>
       </div>
+      <button id="btnDialogueArt" type="button" class="hidden pointer-events-auto shrink-0 w-14 h-11 rounded-lg overflow-hidden border-2 border-[#f6d365] bg-[#1c1917] shadow hover:scale-105 transition-transform" title="Tap to view illustration">
+        <img id="dialogueArtImg" src="" alt="Special Dialogue Art" class="w-full h-full object-cover select-none" />
+      </button>
       <button id="btnDismissDialogue" type="button" class="pointer-events-auto shrink-0 w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 border border-stone-500 text-stone-100 text-xs font-bold flex items-center justify-center" title="Dismiss">
         ✕
       </button>
+    </div>
+
+    <!-- Full-Size Special Dialogue Illustration Modal (Enlarged for full-screen impact) -->
+    <div id="specialArtModal" class="hidden absolute inset-0 z-50 bg-black/90 flex items-center justify-center p-2 sm:p-3 cursor-pointer">
+      <div class="bg-[#f6f0e1] text-[#221e1f] comic-border rounded-xl w-[95vw] max-w-5xl max-h-[96dvh] overflow-hidden p-2 sm:p-3 shadow-2xl flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span id="specialArtTitle" class="font-hand text-base sm:text-xl font-bold text-[#a82828] truncate">INSPECTION EVIDENCE</span>
+          <button id="btnCloseSpecialArt" type="button" class="comic-btn shrink-0 px-3 py-1 rounded text-xs font-bold bg-[#221e1f] text-[#f6d365]">Close ✕</button>
+        </div>
+        <div class="flex-1 min-h-0 flex items-center justify-center bg-[#1c1917] rounded-lg border-2 border-[#221e1f] overflow-hidden">
+          <img id="specialArtFullImg" src="" alt="Inspection Evidence" class="w-full h-full max-h-[76dvh] sm:max-h-[80dvh] object-contain select-none" />
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <p id="specialArtCaption" class="font-hand text-sm sm:text-lg leading-tight text-stone-900 flex-1 text-center"></p>
+          <span id="specialArtHint" class="hidden shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#4b5d3b] animate-pulse">Tap screen ▶</span>
+        </div>
+      </div>
     </div>
 
     <!-- Builder Mode Bottom Floating Bar (only visible when Dev / Builder is active) -->
@@ -259,24 +297,56 @@
     <!-- USMC-Stylized Non-Scrolling Game Menu Modal -->
     <div id="menuModal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-[2px] flex items-center justify-center p-3">
       <div style="background: linear-gradient(160deg, #1b2219 0%, #231d1b 55%, #2a1818 100%);" class="relative border-2 border-[#d4a64a] rounded-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 shadow-[0_12px_36px_rgba(0,0,0,0.9)] flex flex-col gap-3">
-        <!-- Scarlet & Gold USMC Header Banner -->
-        <div style="background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 55%, #5c1414 100%);" class="-mx-4 -mt-4 px-4 py-2.5 border-b-2 border-[#d4a64a] flex items-center justify-between gap-2 rounded-t-[10px]">
-          <div class="flex items-center gap-2 min-w-0">
-            <!-- USMC Emblem / Chevron-Star SVG Icon -->
-            <svg class="w-7 h-7 shrink-0 text-[#f6d365] drop-shadow" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="2" fill="#221e1f" fill-opacity="0.55"/>
-              <path d="M10 15L18 9L26 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M10 20L18 14L26 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M11 24.5C13.5 26.8 22.5 26.8 25 24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="18" cy="22" r="1.8" fill="currentColor"/>
-            </svg>
-            <div class="min-w-0">
-              <div class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#f6d365]/90 leading-none">USMC BARRACKS INSPECTION · SEMPER FI</div>
-              <h2 id="roomTitleEl" class="font-hand text-lg sm:text-xl text-[#fffaf0] tracking-wide truncate leading-tight">FIELD DAY: BARRACKS ROOM 204</h2>
-            </div>
+        <!-- Scarlet & Gold USMC Header Banner with Left & Right EGAs (No Ranks) -->
+        <div style="background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 50%, #7f1d1d 100%);" class="-mx-4 -mt-4 px-3 py-2.5 border-b-2 border-[#d4a64a] flex items-center justify-between gap-2 rounded-t-[10px]">
+          <svg class="w-9 h-9 shrink-0 drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="USMC EGA">
+            <g stroke="#221e1f" stroke-width="1.6" stroke-linejoin="round">
+              <circle cx="84" cy="41" r="6" fill="none" stroke="#d4a64a" stroke-width="3.2"/>
+              <path d="M68 35 L82 49 L77 54 L63 40 Z" fill="#f6d365"/>
+              <path d="M72 44 L31 85 L25 79 L66 38 Z" fill="#d4a64a"/>
+              <path d="M21 51 C13 65 18 82 34 89 L49 86 L41 79 C31 81 24 73 25 62 L29 53 Z" fill="#f6d365"/>
+              <path d="M18 53 L28 45 L26 57 Z" fill="#f6d365"/>
+              <path d="M48 86 L55 83 L44 92 Z" fill="#f6d365"/>
+            </g>
+            <circle cx="48" cy="60" r="21" fill="#d6d3cd" stroke="#221e1f" stroke-width="2"/>
+            <path d="M28 53 H68 M27 60 H69 M28 67 H68 M33 46 H63 M33 74 H63" stroke="#8a867e" stroke-width="1.3"/>
+            <path d="M36 42 C41 43 45 48 44 54 C43 58 47 61 52 63 C58 65 62 71 57 77 C53 79 49 74 49 69 C49 65 44 63 39 60 C34 57 32 49 36 42 Z" fill="#e5b94c" stroke="#221e1f" stroke-width="1.4"/>
+            <path d="M84 41 C77 45 73 48 68 46 M34 69 C28 73 22 71 19 66 C16 61 20 55 25 56 M26 76 C22 82 26 89 35 89" stroke="#f5f2eb" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <g fill="#e7e5e0" stroke="#221e1f" stroke-width="1.7" stroke-linejoin="round">
+              <path d="M44 26 C35 16 20 18 10 25 C17 28 24 28 31 27 C24 31 18 32 14 32 C23 35 33 34 42 32 Z"/>
+              <path d="M52 26 C61 16 76 18 86 25 C79 28 72 28 65 27 C72 31 78 32 82 32 C73 35 63 34 54 32 Z"/>
+              <path d="M44 22 C44 15 47 11 50 12 C52 13 52 17 51 21 L53 35 L48 40 L43 35 Z"/>
+              <path d="M46 13 L41 15 L45 17 Z" fill="#d4a64a"/>
+              <path d="M43 38 L40 42 M48 39 L48 43 M53 38 L56 42" stroke="#d4a64a" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div class="min-w-0 flex-1 text-center">
+            <div class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#f6d365]/90 leading-none">USMC BARRACKS INSPECTION &middot; SEMPER FI</div>
+            <h2 id="roomTitleEl" class="font-hand text-lg sm:text-xl text-[#fffaf0] tracking-wide truncate leading-tight">FIELD DAY: BARRACKS ROOM 204</h2>
           </div>
-          <button id="btnCloseMenu" type="button" class="comic-btn shrink-0 px-3 py-1 rounded-lg text-xs font-bold bg-[#f6d365] text-[#221e1f]">
-            Resume ▶
+          <svg class="w-9 h-9 shrink-0 drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="USMC EGA">
+            <g stroke="#221e1f" stroke-width="1.6" stroke-linejoin="round">
+              <circle cx="84" cy="41" r="6" fill="none" stroke="#d4a64a" stroke-width="3.2"/>
+              <path d="M68 35 L82 49 L77 54 L63 40 Z" fill="#f6d365"/>
+              <path d="M72 44 L31 85 L25 79 L66 38 Z" fill="#d4a64a"/>
+              <path d="M21 51 C13 65 18 82 34 89 L49 86 L41 79 C31 81 24 73 25 62 L29 53 Z" fill="#f6d365"/>
+              <path d="M18 53 L28 45 L26 57 Z" fill="#f6d365"/>
+              <path d="M48 86 L55 83 L44 92 Z" fill="#f6d365"/>
+            </g>
+            <circle cx="48" cy="60" r="21" fill="#d6d3cd" stroke="#221e1f" stroke-width="2"/>
+            <path d="M28 53 H68 M27 60 H69 M28 67 H68 M33 46 H63 M33 74 H63" stroke="#8a867e" stroke-width="1.3"/>
+            <path d="M36 42 C41 43 45 48 44 54 C43 58 47 61 52 63 C58 65 62 71 57 77 C53 79 49 74 49 69 C49 65 44 63 39 60 C34 57 32 49 36 42 Z" fill="#e5b94c" stroke="#221e1f" stroke-width="1.4"/>
+            <path d="M84 41 C77 45 73 48 68 46 M34 69 C28 73 22 71 19 66 C16 61 20 55 25 56 M26 76 C22 82 26 89 35 89" stroke="#f5f2eb" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <g fill="#e7e5e0" stroke="#221e1f" stroke-width="1.7" stroke-linejoin="round">
+              <path d="M44 26 C35 16 20 18 10 25 C17 28 24 28 31 27 C24 31 18 32 14 32 C23 35 33 34 42 32 Z"/>
+              <path d="M52 26 C61 16 76 18 86 25 C79 28 72 28 65 27 C72 31 78 32 82 32 C73 35 63 34 54 32 Z"/>
+              <path d="M44 22 C44 15 47 11 50 12 C52 13 52 17 51 21 L53 35 L48 40 L43 35 Z"/>
+              <path d="M46 13 L41 15 L45 17 Z" fill="#d4a64a"/>
+              <path d="M43 38 L40 42 M48 39 L48 43 M53 38 L56 42" stroke="#d4a64a" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <button id="btnCloseMenu" type="button" class="comic-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#f6d365] text-[#221e1f]">
+            Resume &#x25B6;
           </button>
         </div>
 
@@ -288,15 +358,20 @@
           </div>
           <span id="layoutBadge" class="text-stone-300 font-semibold truncate">Room Layout</span>
         </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button id="btnNewRound" type="button" class="comic-btn px-2.5 py-2 rounded-lg text-xs font-bold bg-[#4b5d3b] text-white">
-            🎮 New Round
+
+        <!-- Primary Action Buttons (Mop for New Round, Record Jacket for Records) -->
+        <div class="grid grid-cols-4 gap-2">
+          <button id="btnNewRound" type="button" class="comic-btn px-2 py-2 rounded-lg text-xs font-bold bg-[#4b5d3b] text-white flex items-center justify-center gap-1">
+            <span>&#x1F9F9;</span><span>New Round</span>
           </button>
-          <button id="btnRecords" type="button" class="comic-btn px-2.5 py-2 rounded-lg text-xs font-bold bg-[#3b6e8c] text-white">
-            🏆 Records
+          <button id="btnRecords" type="button" class="comic-btn px-2 py-2 rounded-lg text-xs font-bold bg-[#3b6e8c] text-white flex items-center justify-center gap-1">
+            <span>&#x1F4C1;</span><span>Records</span>
           </button>
-          <button id="btnReplayIntro" type="button" class="comic-btn px-2.5 py-2 rounded-lg text-xs font-bold bg-[#6d4c3d] text-[#f6f0e1]">
-            ▶ Intro
+          <button id="btnReplayIntro" type="button" class="comic-btn px-2 py-2 rounded-lg text-xs font-bold bg-[#6d4c3d] text-[#f6f0e1] flex items-center justify-center gap-1">
+            <span>&#x25B6;</span><span>Intro</span>
+          </button>
+          <button id="btnToggleBgm" type="button" class="comic-btn px-2 py-2 rounded-lg text-xs font-bold bg-[#8c2d2d] text-[#f6d365] flex items-center justify-center gap-1">
+            <span>&#x1F3B5;</span><span id="bgmLabel">BGM: ON</span>
           </button>
         </div>
 
@@ -313,7 +388,7 @@
           </div>
         </div>
 
-        <!-- Optional Dev State Toggles (collapsed by default so it doesn't spoil the 3 random Unsats) -->
+        <!-- Optional Dev State Toggles -->
         <div class="bg-[#1c1917] p-2.5 rounded-lg border border-stone-700">
           <div class="flex items-center justify-between">
             <span id="togglesHeading" class="text-xs font-bold uppercase tracking-wider text-stone-300">Room Item States (Sandbox)</span>
@@ -605,6 +680,217 @@
       };
 
       // =========================================================================
+      // 1B. LAYERED 16-BIT CHIPTUNE MARINES' HYMN (4-STAGE PROGRESSIVE MIX)
+      // =========================================================================
+      const BGM = {
+        enabled: true,
+        timer: null,
+        step: 0,
+        phraseCount: 0,
+        snareBuf: null,
+        // [leadHz, harmonyHz, bassHz, beats, drum ('k'=kick, 's'=snare, 'b'=both, 'r'=snare roll)]
+        // 4 phrases of 16 steps/beats each = 64 beats total
+        score: [
+          // Phrase 1 (From the Halls of Montezuma...)
+          [261.63, 196.00, 130.81, 0.5, 's'], [329.63, 261.63, 130.81, 0.5, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [392.00, 329.63, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [392.00, 329.63, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [523.25, 392.00, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [329.63, 261.63, 196.00, 1.0, 's'],
+          [293.66, 246.94, 146.83, 1.5, 'k'], [349.23, 293.66, 196.00, 0.5, 's'],
+          [329.63, 261.63, 130.81, 1.0, 'k'], [293.66, 246.94, 196.00, 1.0, 's'],
+          [261.63, 196.00, 130.81, 2.0, 'b'], [0,      0,      196.00, 1.0, 'r'],
+
+          // Phrase 2 (We will fight our country's battles...)
+          [261.63, 196.00, 130.81, 0.5, 's'], [329.63, 261.63, 130.81, 0.5, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [392.00, 329.63, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [392.00, 329.63, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [523.25, 392.00, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [329.63, 261.63, 196.00, 1.0, 's'],
+          [293.66, 246.94, 146.83, 1.5, 'k'], [349.23, 293.66, 196.00, 0.5, 's'],
+          [329.63, 261.63, 130.81, 1.0, 'k'], [293.66, 246.94, 196.00, 1.0, 's'],
+          [261.63, 196.00, 130.81, 2.0, 'b'], [0,      0,      196.00, 1.0, 'r'],
+
+          // Phrase 3 (First to fight for right and freedom...)
+          [440.00, 349.23, 174.61, 1.0, 'k'], [440.00, 349.23, 130.81, 1.0, 's'],
+          [349.23, 261.63, 174.61, 1.0, 'k'], [440.00, 349.23, 130.81, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [392.00, 329.63, 196.00, 1.0, 's'],
+          [329.63, 261.63, 130.81, 2.0, 'b'],
+          [293.66, 246.94, 196.00, 1.0, 'k'], [293.66, 246.94, 146.83, 1.0, 's'],
+          [329.63, 261.63, 196.00, 1.0, 'k'], [349.23, 293.66, 146.83, 1.0, 's'],
+          [392.00, 329.63, 196.00, 2.0, 'b'], [329.63, 261.63, 130.81, 2.0, 'r'],
+
+          // Phrase 4 (We are proud to claim the title of United States Marine!)
+          [261.63, 196.00, 130.81, 0.5, 's'], [329.63, 261.63, 130.81, 0.5, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [392.00, 329.63, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [392.00, 329.63, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [523.25, 392.00, 196.00, 1.0, 's'],
+          [392.00, 329.63, 130.81, 1.0, 'k'], [329.63, 261.63, 196.00, 1.0, 's'],
+          [293.66, 246.94, 146.83, 1.5, 'k'], [349.23, 293.66, 196.00, 0.5, 's'],
+          [329.63, 261.63, 130.81, 1.0, 'k'], [293.66, 246.94, 196.00, 1.0, 's'],
+          [261.63, 196.00, 130.81, 3.0, 'b'], [0,      0,      0,      1.0, 'r']
+        ],
+        ensureSnareBuf(ctx) {
+          if (this.snareBuf && this.snareBuf.sampleRate === ctx.sampleRate) return this.snareBuf;
+          const len = Math.floor(ctx.sampleRate * 0.11);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.4);
+          this.snareBuf = buf;
+          return buf;
+        },
+        triggerSnare(ctx, when, vol = 0.14) {
+          const noise = ctx.createBufferSource();
+          noise.buffer = this.ensureSnareBuf(ctx);
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1900, when);
+          bp.Q.setValueAtTime(0.8, when);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(vol, when);
+          ng.gain.exponentialRampToValueAtTime(0.001, when + 0.105);
+          noise.connect(bp).connect(ng).connect(ctx.destination);
+          noise.start(when);
+
+          // Snare drum body snap
+          const body = ctx.createOscillator();
+          const bg = ctx.createGain();
+          body.type = 'triangle';
+          body.frequency.setValueAtTime(210, when);
+          body.frequency.exponentialRampToValueAtTime(115, when + 0.055);
+          bg.gain.setValueAtTime(vol * 0.65, when);
+          bg.gain.exponentialRampToValueAtTime(0.001, when + 0.06);
+          body.connect(bg).connect(ctx.destination);
+          body.start(when);
+          body.stop(when + 0.065);
+        },
+        playDrum(ctx, type, now) {
+          if (type === 'k' || type === 'b') {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+            g.gain.setValueAtTime(0.18, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          }
+          if (type === 's' || type === 'b') {
+            this.triggerSnare(ctx, now, 0.13);
+          }
+          if (type === 'r') {
+            // Classic 3-hit military snare pickup roll!
+            this.triggerSnare(ctx, now, 0.09);
+            this.triggerSnare(ctx, now + 0.075, 0.11);
+            this.triggerSnare(ctx, now + 0.15, 0.14);
+          }
+        },
+        playStep(lead, harm, bass, durSec, drum, stage) {
+          const ctx = SFX.ensure();
+          if (!ctx || !this.enabled || SFX.muted) return;
+          const now = ctx.currentTime;
+
+          // LAYER 1 (Always): 16-bit Square Lead
+          if (lead > 0) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(lead, now);
+            g.gain.setValueAtTime(0.042, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.88);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + durSec * 0.90);
+          }
+
+          // LAYER 1b (Always): Punchy Triangle March Bass
+          if (bass > 0) {
+            const bOsc = ctx.createOscillator();
+            const bg = ctx.createGain();
+            bOsc.type = 'triangle';
+            bOsc.frequency.setValueAtTime(bass, now);
+            bg.gain.setValueAtTime(0.085, now);
+            bg.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.82);
+            bOsc.connect(bg).connect(ctx.destination);
+            bOsc.start(now);
+            bOsc.stop(now + durSec * 0.85);
+          }
+
+          // LAYER 2 (Stage 1+): Rich Warm Chiptune Harmony Voice (filtered sawtooth)
+          if (stage >= 1 && harm > 0) {
+            const hOsc = ctx.createOscillator();
+            const hFlt = ctx.createBiquadFilter();
+            const hg = ctx.createGain();
+            hOsc.type = 'sawtooth';
+            hOsc.frequency.setValueAtTime(harm, now);
+            hFlt.type = 'lowpass';
+            hFlt.frequency.setValueAtTime(1400, now);
+            hg.gain.setValueAtTime(0.044, now);
+            hg.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.86);
+            hOsc.connect(hFlt).connect(hg).connect(ctx.destination);
+            hOsc.start(now);
+            hOsc.stop(now + durSec * 0.88);
+          }
+
+          // LAYER 3 (Stage 2+): Crisp Marching Snare & Boomy Bass Drum
+          if (stage >= 2 && drum) {
+            this.playDrum(ctx, drum, now);
+          }
+
+          // LAYER 4 (Stage 3): High-Register Chiptune Brass / Arp Fanfare Accents
+          if (stage >= 3 && lead > 0 && (drum === 'k' || drum === 'b')) {
+            const notes = [lead * 1.5, lead * 2];
+            notes.forEach((nFreq, idx) => {
+              const t0 = now + idx * 0.055;
+              const fOsc = ctx.createOscillator();
+              const fg = ctx.createGain();
+              fOsc.type = 'square';
+              fOsc.frequency.setValueAtTime(nFreq, t0);
+              fg.gain.setValueAtTime(0.032, t0);
+              fg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+              fOsc.connect(fg).connect(ctx.destination);
+              fOsc.start(t0);
+              fOsc.stop(t0 + 0.16);
+            });
+          }
+        },
+        tick() {
+          if (!this.enabled || SFX.muted) return;
+          const idx = this.step % this.score.length;
+          const [lead, harm, bass, beats, drum] = this.score[idx];
+          // Advance arrangement stage every phrase (16 steps = ~4s) so all 4 layers build smoothly during play!
+          const phraseIdx = idx < 16 ? 0 : idx < 32 ? 1 : idx < 45 ? 2 : 3;
+          const stage = (this.phraseCount + phraseIdx) % 4;
+          const beatMs = 245;
+          this.playStep(lead, harm, bass, (beats * beatMs) / 1000, drum, stage);
+          this.step++;
+          if (this.step >= this.score.length) {
+            this.step = 0;
+            this.phraseCount = (this.phraseCount + 1) % 4;
+          }
+          this.timer = setTimeout(() => this.tick(), beats * beatMs);
+        },
+        start() {
+          if (this.timer || !this.enabled || SFX.muted) return;
+          this.tick();
+        },
+        stop() {
+          if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+        },
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.start(); else this.stop();
+          const lbl = document.getElementById('bgmLabel');
+          if (lbl) lbl.textContent = this.enabled ? 'BGM: ON' : 'BGM: OFF';
+        }
+      };
+      window.addEventListener('pointerdown', () => BGM.start(), { once: true });
+      const btnToggleBgm = document.getElementById('btnToggleBgm');
+      if (btnToggleBgm) btnToggleBgm.addEventListener('click', () => BGM.toggle());
+
+      // =========================================================================
       // 2. MULTI-ROOM BACKGROUND ASSETS (Inlined base64 during build step)
       // =========================================================================
       const ROOM_BGS = {
@@ -639,6 +925,21 @@
       showerBunnyImg.onload = () => { showerBunnyLoaded = true; };
       showerBunnyImg.src = SHOWER_BUNNY_SRC;
 
+      // Preload all special Marine dialogue photos in the background for instant display
+      const SPECIAL_PHOTO_PRELOAD = [
+        "tristano_desk.jpg",
+        "lambert_mold.jpg",
+        "dominguezrosas_burrito.jpg",
+        "arellano_desk.jpg",
+        "goodrich_beer_fridge.jpg",
+        "ung_milk.jpg",
+        "black_offbase.jpg"
+      ];
+      SPECIAL_PHOTO_PRELOAD.forEach((src) => {
+        const img = new Image();
+        img.src = src;
+      });
+
       const CHAR_SPRITES = {
         SGTMAJ: "extracted_img_9.png",
         SSGT: "extracted_img_10.png"
@@ -662,7 +963,7 @@
               id: 'air_vent',
               label: 'Wall Air Vent',
               type: 'vent',
-              x: 0.339, y: 0.314, w: 0.064, h: 0.062, zIndex: 10,
+              x: 0.339, y: 0.316, w: 0.072, h: 0.070, zIndex: 10,
               stateKey: 'dusty',
               stateLabel: 'Vent Loose / Cat Skeleton',
               unsatValue: true,
@@ -873,8 +1174,17 @@
           bestTime: null
         },
         hoveredMouseId: null,
-        mouseIdSeq: 1
+        mouseIdSeq: 1,
+        roundSessionId: 0,
+        isSwitchingRoom: false,
+        screenShake: 0
       };
+
+      function sortRoomItems() {
+        state.rooms.main_room.sort((a, b) => a.zIndex - b.zIndex);
+        state.rooms.bathroom.sort((a, b) => a.zIndex - b.zIndex);
+      }
+      sortRoomItems();
 
       function getActiveItems() {
         return state.rooms[state.currentRoom];
@@ -949,7 +1259,8 @@
       }
 
       function switchRoom(targetRoom) {
-        if (state.currentRoom === targetRoom) return;
+        if (state.currentRoom === targetRoom || state.isSwitchingRoom) return;
+        state.isSwitchingRoom = true;
         SFX.playDoor();
         roomFade.style.opacity = '1';
         setTimeout(() => {
@@ -967,6 +1278,7 @@
             showDialogue('SSGT', '"Back in the main barracks room, Sergeant Major."');
           }
           roomFade.style.opacity = '0';
+          state.isSwitchingRoom = false;
         }, 180);
       }
 
@@ -1135,14 +1447,38 @@
               ctx.restore();
             }
           } else {
-            // Closed louver cover
-            ctx.fillStyle = 'rgba(210, 206, 195, 0.42)';
-            drawRoundedRect(-w * 0.48, -h * 0.44, w * 0.96, h * 0.88, 4 * sc);
+            // Solid opaque cartoon metal vent that completely blocks the hand-drawn vent
+            ctx.fillStyle = '#cfccc4';
+            drawRoundedRect(-w * 0.50, -h * 0.48, w * 1.00, h * 0.96, 3 * sc);
             ctx.fill();
             ctx.stroke();
+
+            ctx.fillStyle = '#b4b0a7';
+            drawRoundedRect(-w * 0.40, -h * 0.35, w * 0.80, h * 0.70, 2 * sc);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#3b3936';
+            ctx.lineWidth = 1.8 * sc;
+            for (let l = -2; l <= 2; l++) {
+              const ly = l * h * 0.125;
+              ctx.beginPath();
+              ctx.moveTo(-w * 0.34, ly);
+              ctx.lineTo(w * 0.34, ly);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = '#524e4a';
+            [[-0.43, -0.39], [0.43, -0.39], [-0.43, 0.39], [0.43, 0.39]].forEach(([sx, sy]) => {
+              ctx.beginPath();
+              ctx.arc(sx * w, sy * h, 1.8 * sc, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            inkStroke(2.4);
+
             if (item.stateValue) {
-              ctx.fillStyle = 'rgba(120, 115, 108, 0.55)';
-              ctx.fillRect(-w * 0.36, h * 0.08, w * 0.72, h * 0.16);
+              ctx.fillStyle = 'rgba(72, 68, 62, 0.45)';
+              ctx.fillRect(-w * 0.34, h * 0.06, w * 0.68, h * 0.18);
             }
           }
           return;
@@ -1285,39 +1621,13 @@
             ctx.fillRect(-w * 0.42, h * 0.24, w * 0.84, h * 0.03);
             ctx.strokeRect(-w * 0.42, h * 0.24, w * 0.84, h * 0.03);
 
-            if (item.stateValue && item.overrideType === 'beer_fridge') {
-              // CPL GOODRICH OVERRIDE: Wall-to-wall cases of beer stacked in the fridge!
-              const cases = [
-                { y: -h * 0.14, col: '#1d4ed8', txt: 'BEER' },
-                { y: h * 0.04,  col: '#b91c1c', txt: '12-PK' },
-                { y: h * 0.25,  col: '#d97706', txt: 'LAGER' }
-              ];
-              cases.forEach((c) => {
-                ctx.fillStyle = c.col;
-                drawRoundedRect(-w * 0.39, c.y, w * 0.78, h * 0.16, 2 * sc);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#fff9eb';
-                ctx.font = `700 ${Math.max(7, Math.round(9 * sc))}px Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(c.txt, 0, c.y + h * 0.08);
-              });
-              // Tumbled silver beer can rolling out onto the deck
-              const roll = item.milkTip || 0;
-              if (roll > 0.2) {
-                ctx.save();
-                ctx.translate(w * (0.18 + roll * 0.24), h * (0.42 + roll * 0.10));
-                ctx.rotate(roll * 4.5);
-                ctx.fillStyle = '#d1d5db';
-                drawRoundedRect(-w * 0.07, -h * 0.04, w * 0.14, h * 0.08, 2 * sc);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#dc2626';
-                ctx.fillRect(-w * 0.03, -h * 0.04, w * 0.06, h * 0.08);
-                ctx.restore();
-              }
-            } else if (item.stateValue && item.overrideType !== 'burrito_microwave' && item.unsatVariant === 'alt') {
+            if (item.stateValue && (item.overrideType === 'beer_fridge' || item.overrideType === 'burrito_microwave')) {
+              // Clean normal fridge shelf (special Easter egg photo opens in full-screen modal and disappears when closed)
+              ctx.fillStyle = '#d4e6e8';
+              ctx.fillRect(-w * 0.42, -h * 0.17, w * 0.84, h * 0.60);
+              ctx.fillStyle = '#9aa8a6';
+              ctx.fillRect(-w * 0.42, h * 0.24, w * 0.84, h * 0.03);
+            } else if (item.stateValue && item.overrideType !== 'burrito_microwave' && item.overrideType !== 'ung_milk' && item.unsatVariant === 'alt') {
               // RANDOMIZED ALT ANIMATION: Green mystery Tupperware slime oozing out!
               const ooze = item.milkTip || 0;
               ctx.fillStyle = '#65a30d';
@@ -2444,10 +2754,6 @@
       }
 
       function updateGameHud() {
-        const hudUnsatsEl = document.getElementById('hudUnsats');
-        const hudMiceEl = document.getElementById('hudMice');
-        if (hudUnsatsEl) hudUnsatsEl.textContent = state.game.completed ? `Unsats Found: ${state.game.unsatsFound} / ${state.game.targetUnsats}` : `Unsats Found: ${state.game.unsatsFound}`;
-        if (hudMiceEl) hudMiceEl.textContent = state.game.completed ? `Mice Stomped: ${state.game.miceStomped} / ${state.game.targetUnsats}` : `Mice Stomped: ${state.game.miceStomped}`;
 
         const looseMain = state.rats.filter((r) => r.room === 'main_room').length;
         const looseBath = state.rats.filter((r) => r.room === 'bathroom').length;
@@ -2525,7 +2831,7 @@
             ? `★ NEW RECORD (${catLabel.toUpperCase()})!`
             : t < state.game.targetUnsats * 7
               ? 'OUTSTANDING! MERITORIOUS PROMOTION!'
-              : 'SGTMAJ APPROVED! GOOD TO GO!';
+              : 'SGTMAJ MITCHELL APPROVED! GOOD TO GO!';
           const busted = getAllInspectableItems().filter((i) => i.stateValue === i.unsatValue).map((i) => i.label).join(', ');
           const mNote = currentMarine && currentMarine.victoryComment ? `${currentMarine.victoryComment} ` : '';
           victorySummary.textContent = `${mNote}(${catLabel} · Busted: ${busted}.)`;
@@ -2535,45 +2841,93 @@
         }
       }
 
+      let buffMouseSpawnedThisRound = false;
+
       function spawnRat(startX, startY, roomKey = state.currentRoom) {
         const dir = startX > 0.5 ? -1 : 1;
         const floorTarget = Math.max(0.70, Math.min(0.89, Math.max(startY + 0.08, 0.74 + Math.random() * 0.14)));
+        // Spawn the 5-HP Buff Mouse STRICTLY on the final unsat found in the round!
+        const isLastUnsat = state.game.active && state.game.unsatsFound >= state.game.targetUnsats;
+        const isBuff = !buffMouseSpawnedThisRound && isLastUnsat;
+        if (isBuff) buffMouseSpawnedThisRound = true;
+
+        const baseSpeed = isBuff ? 0.22 : (0.24 + Math.random() * 0.10);
         state.rats.push({
           id: state.mouseIdSeq++,
           room: roomKey,
+          isBuff,
+          hp: isBuff ? 5 : 1,
+          maxHp: isBuff ? 5 : 1,
+          speedMult: 1.0,
+          hitFlash: 0,
           x: Math.max(0.14, Math.min(0.86, startX)),
           y: Math.min(startY, 0.75),
-          vx: dir * (0.24 + Math.random() * 0.10),
+          vx: dir * baseSpeed,
           vy: -0.44,
           floorY: floorTarget,
           dir,
           age: 0,
           turnCooldown: 0.9 + Math.random() * 1.2,
+          teleportCd: 2.2,
+          slamCd: 3.4,
           landed: false
         });
+        if (isBuff) {
+          showDialogue('SGTMAJ', '"LOOK AT THE SIZE OF THAT BUFF BARRACKS MOUSE!! It\'s been hitting the gym—hit it 5 times to take it down!"');
+        }
         updateGameHud();
       }
 
       function stompMouse(mouse) {
         const idx = state.rats.indexOf(mouse);
         if (idx === -1) return;
+
+        // Buff Mouse takes 5 hits and gets progressively faster on every hit!
+        if (mouse.isBuff && mouse.hp > 1) {
+          mouse.hp--;
+          mouse.hitFlash = 0.28;
+          mouse.speedMult = +(mouse.speedMult * 1.32).toFixed(2);
+          // Reverse & burst faster!
+          mouse.dir = -mouse.dir;
+          const speed = Math.min(0.88, Math.max(0.24, Math.abs(mouse.vx) * 1.32));
+          mouse.vx = mouse.dir * speed;
+          mouse.vy = (Math.random() - 0.5) * 0.28 * mouse.speedMult;
+          SFX.playStomp();
+          SFX.playSqueak();
+          spawnParticles(mouse.x, mouse.y, 'dust', 10);
+          spawnParticles(mouse.x, mouse.y, 'sparkle', 8);
+          state.splats.push({
+            x: mouse.x, y: mouse.y, room: mouse.room,
+            life: 0.55, maxLife: 0.55,
+            label: `HIT! (${mouse.hp} LEFT)`
+          });
+          showDialogue('SSGT', `"That buff mouse just got FASTER, SgtMaj! ${mouse.hp} more ${mouse.hp === 1 ? 'hit' : 'hits'}!"`);
+          return;
+        }
+
         state.rats.splice(idx, 1);
         state.hoveredMouseId = null;
         SFX.playStomp();
         // Big radial cartoon crimson blood splatter burst + persistent splatter stain on the deck!
-        spawnParticles(mouse.x, mouse.y, 'blood', 22);
-        spawnParticles(mouse.x, mouse.y, 'dust', 6);
+        spawnParticles(mouse.x, mouse.y, 'blood', mouse.isBuff ? 34 : 22);
+        spawnParticles(mouse.x, mouse.y, 'dust', 8);
         const lobes = [];
         for (let k = 0; k < 8; k++) {
           const ang = (Math.PI * 2 * k) / 8 + (Math.random() - 0.5) * 0.4;
-          lobes.push({ ang, dist: 14 + Math.random() * 18, r: 5 + Math.random() * 7 });
+          lobes.push({ ang, dist: (mouse.isBuff ? 20 : 14) + Math.random() * 18, r: (mouse.isBuff ? 7 : 5) + Math.random() * 7 });
         }
-        state.bloodStains.push({ x: mouse.x, y: mouse.y, room: mouse.room, age: 0, life: 1.15, maxLife: 1.15, lobes });
-        state.splats.push({ x: mouse.x, y: mouse.y, room: mouse.room, life: 0.95, maxLife: 0.95 });
+        state.bloodStains.push({ x: mouse.x, y: mouse.y, room: mouse.room, age: 0, life: 1.35, maxLife: 1.35, lobes });
+        state.splats.push({
+          x: mouse.x, y: mouse.y, room: mouse.room,
+          life: 0.95, maxLife: 0.95,
+          label: mouse.isBuff ? 'KO STOMP!' : 'STOMP!'
+        });
         if (state.game.active) {
           state.game.miceStomped++;
         }
-        showDialogue('SGTMAJ', '"GOT ONE! Good stomp, Staff Sergeant, keep hunting!"');
+        showDialogue('SGTMAJ', mouse.isBuff
+          ? '"BOOM!! Down goes the gym rat boss mouse! Outstanding stomp, Staff Sergeant!"'
+          : '"GOT ONE! Good stomp, Staff Sergeant, keep hunting!"');
         updateGameHud();
         checkVictory();
       }
@@ -2661,7 +3015,8 @@
         state.rooms.main_room.forEach((item) => {
           const p = mainL.pos[item.id];
           if (p) {
-            item.x = p.x;
+            const jx = (item.id === 'trash_can') ? (Math.random() - 0.5) * 0.04 : (Math.random() - 0.5) * 0.014;
+            item.x = Math.max(0.24, Math.min(0.84, p.x + jx));
             item.y = p.y;
             item.facing = p.facing || 'right';
           }
@@ -2669,8 +3024,10 @@
         state.rooms.bathroom.forEach((item) => {
           const p = bathL.pos[item.id];
           if (p) {
-            item.x = p.x;
-            item.y = p.y;
+            const jx = (item.id === 'black_mold') ? (Math.random() - 0.5) * 0.06 : 0;
+            const jy = (item.id === 'black_mold') ? (Math.random() - 0.5) * 0.04 : 0;
+            item.x = p.x + jx;
+            item.y = p.y + jy;
           }
         });
 
@@ -2688,84 +3045,185 @@
         {
           id: 'tristano',
           name: 'Cpl Tristano',
+          forcedUnsat: { itemId: 'study_desk', overrideType: 'tristano_desk' },
+          itemOverrides: {
+            study_desk: {
+              overrideType: 'tristano_desk',
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"Cpl Tristano! A 3D printer and PC buried in dust and plastic filament all over the desk?! Clean this mess up!"',
+                image: 'tristano_desk.jpg'
+              }
+            },
+            fridge_combo: {
+              dialogueUnsat: {
+                speaker: 'SSGT',
+                text: '"Perhaps you can use your 3D printer to make a rat trap, Tristano."'
+              }
+            },
+            shower_tub: {
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"I did not know you had that dawg in you, Tristano, but it is still an NJP!"'
+              }
+            },
+            head_toilet: {
+              dialogueUnsat: {
+                speaker: 'SSGT',
+                text: '"Maybe five and a half inches of girth is the average?"'
+              }
+            }
+          },
           introLines: [
-            { speaker: 'SSGT', text: '"Next up is Cpl Tristano's room, SgtMaj. He swore he was up till 0100 scrubbing."' },
-            { speaker: 'SGTMAJ', text: '"We'll see about that, Staff Sergeant. Open the hatch and let's find out!"' }
+            { speaker: 'SSGT', text: '"Next up is Cpl Tristano\'s room, SgtMaj. He swore he was up until 0100 scrubbing."' },
+            { speaker: 'SGTMAJ', text: '"We will see about that, Staff Sergeant. Open the hatch and let us find out!"' }
           ],
-          unsatComment: { speaker: 'SGTMAJ', text: '"Cpl Tristano! You call this field day?! My grandmother's attic is cleaner than this!"' },
-          victoryComment: '"Cpl Tristano's room logged! Put him on the Saturday reinspect list."'
+          victoryComment: '"Cpl Tristano\'s room logged! Tell him to sweep up that plastic filament before Saturday reinspection."'
         },
         {
           id: 'lambert',
           name: 'LCpl Lambert',
+          forcedUnsat: { itemId: 'black_mold', overrideType: 'lambert_mold' },
+          itemOverrides: {
+            black_mold: {
+              overrideType: 'lambert_mold',
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"There is no fucking way Sgt Morgan did not teach you how to scrub tile!"',
+                image: 'lambert_mold.jpg'
+              }
+            },
+            wall_locker: {
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"You like midnight snacks, huh fatty? Sounds like restriction with weekly duties for you!"'
+              }
+            },
+            head_toilet: {
+              dialogueUnsat: {
+                speaker: 'SSGT',
+                text: '"It cannot be that big, can it?"'
+              }
+            }
+          },
           introLines: [
-            { speaker: 'SSGT', text: '"Moving on to LCpl Lambert's room, SgtMaj. Boot Marine, first real Field Day."' },
+            { speaker: 'SSGT', text: '"Moving on to LCpl Lambert\'s room, SgtMaj. Boot Marine, first real Field Day."' },
             { speaker: 'SGTMAJ', text: '"Outstanding. Time to teach LCpl Lambert what the white glove standard looks like!"' }
           ],
-          unsatComment: { speaker: 'SSGT', text: '"LCpl Lambert, you're gonna be field daying until you pick up Corporal!"' },
-          victoryComment: '"LCpl Lambert's room cleared! Somebody get that Marine a scuzz brush."'
+          victoryComment: '"LCpl Lambert\'s room cleared! Somebody get that Marine a scuzz brush and some bleach."'
         },
         {
           id: 'dominguezrosas',
           name: 'Sgt Dominguezrosas',
-          forcedUnsat: {
-            itemId: 'fridge_combo',
-            overrideType: 'burrito_microwave',
-            dialogueUnsat: {
-              speaker: 'SGTMAJ',
-              text: '"SGT DOMINGUEZROSAS!! Is that a HALF-EATEN BURRITO still spinning in the microwave?! Unsat! Fail this room!"'
+          forcedUnsat: { itemId: 'fridge_combo', overrideType: 'burrito_microwave' },
+          itemOverrides: {
+            fridge_combo: {
+              overrideType: 'burrito_microwave',
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"It would be a burrito in there, aye amigo? Unsat!"',
+                image: 'dominguezrosas_burrito.jpg'
+              }
+            },
+            shower_tub: {
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"Oh, you are into white chicks? Sounds like you are also into NJPs, Dominguez!"'
+              }
             }
           },
           introLines: [
-            { speaker: 'SSGT', text: '"Next room is Sgt Dominguezrosas, SgtMaj. Usually squared away, let's check the appliances."' },
+            { speaker: 'SSGT', text: '"Next room is Sgt Dominguezrosas, SgtMaj. Usually squared away, let us check the appliances."' },
             { speaker: 'SGTMAJ', text: '"NCOs set the standard, Staff Sergeant. I better not smell leftover chow in there!"' }
           ],
-          victoryComment: '"Sgt Dominguezrosas busted! Half-eaten microwave burrito is an automatic reinspect."'
+          victoryComment: '"Sgt Dominguezrosas busted! A half eaten microwave burrito is an automatic reinspection."'
         },
         {
           id: 'arellano_funes',
-          name: 'Sgt Arellano-Funes',
+          name: 'Sgt Arellano Funes',
+          forcedUnsat: { itemId: 'study_desk', overrideType: 'arellano_desk' },
+          itemOverrides: {
+            study_desk: {
+              overrideType: 'arellano_desk',
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"Dawn of War 4, empty Cherry Coke Zeros, and dust all over the place. Disgusting!"',
+                image: 'arellano_desk.jpg'
+              }
+            },
+            shower_tub: {
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"I swear this has to be your head mate\'s, but you are still getting hit for it!"'
+              }
+            }
+          },
           introLines: [
-            { speaker: 'SSGT', text: '"Here's Sgt Arellano-Funes's room, SgtMaj. He said he already did a pre-inspection."' },
+            { speaker: 'SSGT', text: '"Here is Sgt Arellano Funes\'s room, SgtMaj. He said he already did a preinspection."' },
             { speaker: 'SGTMAJ', text: '"Trust but verify, Staff Sergeant. Check every corner and the Head!"' }
           ],
-          unsatComment: { speaker: 'SGTMAJ', text: '"Sgt Arellano-Funes, you missed a spot! NCOs don't skate on Field Day!"' },
-          victoryComment: '"Sgt Arellano-Funes's room inspected! Good hustle, Staff Sergeant."'
+          victoryComment: '"Sgt Arellano Funes\'s room inspected! Good hustle, Staff Sergeant."'
         },
         {
           id: 'goodrich',
           name: 'Cpl Goodrich',
-          forcedUnsat: {
-            itemId: 'fridge_combo',
-            overrideType: 'beer_fridge',
-            dialogueUnsat: {
-              speaker: 'SGTMAJ',
-              text: '"GOOD NIGHT, CPL GOODRICH!! There are CASES OF BEER stacked wall-to-wall in this barracks fridge! Call the OOD!"'
+          forcedUnsat: { itemId: 'fridge_combo', overrideType: 'beer_fridge' },
+          itemOverrides: {
+            fridge_combo: {
+              overrideType: 'beer_fridge',
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"There is enough beer in here to fill a pool, Goodrich! That is unsat!"',
+                image: 'goodrich_beer_fridge.jpg'
+              }
+            },
+            wall_locker: {
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"Guess you have been on the hunt for some pizza, huh Goodrich? Sounds like some extra PT is in order!"'
+              }
             }
           },
           introLines: [
-            { speaker: 'SSGT', text: '"Cpl Goodrich's room is next, SgtMaj. Deck smells suspiciously like cheap lager and Pine-Sol."' },
-            { speaker: 'SGTMAJ', text: '"Pop that fridge open first thing, Staff Sergeant. I've got a feeling about this one..."' }
+            { speaker: 'SSGT', text: '"Cpl Goodrich\'s room is next, SgtMaj. Deck smells suspiciously like cheap lager and Pine Sol."' },
+            { speaker: 'SGTMAJ', text: '"Pop that fridge open first thing, Staff Sergeant. I have a feeling about this one..."' }
           ],
-          victoryComment: '"Cpl Goodrich's mini-brewery has been confiscated! Outstanding work."'
+          victoryComment: '"Cpl Goodrich\'s stash has been confiscated! Outstanding work."'
         },
         {
           id: 'ung',
           name: 'Cpl Ung',
+          forcedUnsat: { itemId: 'fridge_combo', overrideType: 'ung_milk' },
+          itemOverrides: {
+            fridge_combo: {
+              overrideType: 'ung_milk',
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"I heard you love drinking expired milk, Ung? How about we keep your license expired."',
+                image: 'ung_milk.jpg'
+              }
+            },
+            shower_tub: {
+              dialogueUnsat: {
+                speaker: 'SGTMAJ',
+                text: '"No way this is your girl, it must be your roommate Cpl Jimenez\'s. Guess you both get NJPed!"'
+              }
+            }
+          },
           introLines: [
-            { speaker: 'SSGT', text: '"Next up is Cpl Ung's room, SgtMaj. He told me it's white-glove ready."' },
-            { speaker: 'SGTMAJ', text: '"Every Marine says that until I check the air vent and the Head. Let's move!"' }
+            { speaker: 'SSGT', text: '"Next up is Cpl Ung\'s room, SgtMaj. He told me it is white glove ready."' },
+            { speaker: 'SGTMAJ', text: '"Every Marine says that until I check the fridge and the Head. Let us move!"' }
           ],
-          unsatComment: { speaker: 'SSGT', text: '"Cpl Ung! Thought you could hide this from Sergeant Major?!"' },
-          victoryComment: '"Cpl Ung's room checked off the roster! Ready for the next hatch."'
+          victoryComment: '"Cpl Ung\'s room checked off the roster! Toss that expired milk."'
         },
         {
           id: 'black',
           name: 'Sgt Black',
           livesOffBase: true,
+          specialImage: 'black_offbase.jpg',
           skipLines: [
-            { speaker: 'SSGT', text: '"Next on the roster is Sgt Black's room, SgtMaj... wait a second—Sgt Black lives off base!"' },
-            { speaker: 'SGTMAJ', text: '"Good to go, Staff Sergeant! Scratch Sgt Black off the barracks roster and let's hit the next Marine's room!"' }
+            { speaker: 'SSGT', text: '"Next on the roster is Sgt Black\'s room, SgtMaj. Wait a second, Sgt Black lives off base!"' },
+            { speaker: 'SGTMAJ', text: '"Good to go, Staff Sergeant! Scratch Sgt Black off the barracks roster and let us hit the next Marine\'s room!"' }
           ]
         }
       ];
@@ -2777,6 +3235,8 @@
       let preRoundLines = null;
       let preRoundIndex = 0;
       let preRoundCallback = null;
+      let briefingPhotoPending = null;
+      let waitingForBriefingPhotoTap = false;
 
       function refillMarineQueue() {
         const pool = MARINE_ROSTER.filter((m) => !(m.livesOffBase && sgtBlackSkippedThisSession));
@@ -2796,7 +3256,7 @@
           sgtBlackSkippedThisSession = true;
           showPreRoundBriefing(nextM.skipLines, 'Next Marine ▶', () => {
             pickNextMarine(onReady);
-          });
+          }, nextM.specialImage || null);
           return;
         }
 
@@ -2807,10 +3267,12 @@
         });
       }
 
-      function showPreRoundBriefing(lines, finalBtnLabel, onDone) {
+      function showPreRoundBriefing(lines, finalBtnLabel, onDone, specialImgSrc = null) {
         preRoundLines = lines;
         preRoundIndex = 0;
         preRoundCallback = onDone;
+        briefingPhotoPending = specialImgSrc || null;
+        waitingForBriefingPhotoTap = false;
         introActive = true;
         state.closeup = null;
         closeupControls.classList.add('hidden');
@@ -2822,7 +3284,7 @@
       function renderPreRoundStep(finalLabel) {
         if (finalLabel) preRoundFinalLabel = finalLabel;
         const line = preRoundLines[preRoundIndex];
-        introSpeaker.textContent = line.speaker;
+        introSpeaker.textContent = formatSpeakerName(line.speaker);
         introText.textContent = line.text;
         introStepCount.textContent = `${preRoundIndex + 1} / ${preRoundLines.length}`;
         btnIntroNext.textContent = preRoundIndex === preRoundLines.length - 1 ? preRoundFinalLabel : 'Next ▶';
@@ -2852,13 +3314,16 @@
       }
 
       function beginRoundForMarine(marine) {
+        state.roundSessionId++;
         state.rooms = createDefaultRooms();
+        sortRoomItems();
         // Pick a fresh room layout different from the previous inspection!
         let nextIdx = Math.floor(Math.random() * MAIN_ROOM_LAYOUTS.length);
         if (nextIdx === lastLayoutIdx) nextIdx = (nextIdx + 1) % MAIN_ROOM_LAYOUTS.length;
         lastLayoutIdx = nextIdx;
         applyRoomLayout(nextIdx);
         state.rats = [];
+        buffMouseSpawnedThisRound = false;
         state.splats = []; state.bloodStains = [];
         state.particles = [];
         state.closeup = null;
@@ -2891,13 +3356,23 @@
         const unsatCount = Math.floor(Math.random() * 4) + 2;
         const chosen = [];
 
-        // Apply Marine-specific forced unsat override first (e.g., Dominguezrosas burrito, Goodrich beer)
+        // Apply ALL Marine-specific item dialogue & photo overrides so every custom line works!
+        if (marine.itemOverrides) {
+          Object.entries(marine.itemOverrides).forEach(([itemId, ov]) => {
+            const target = allItems.find((i) => i.id === itemId);
+            if (target) {
+              if (ov.overrideType) target.overrideType = ov.overrideType;
+              if (ov.dialogueUnsat) target.dialogueUnsat = ov.dialogueUnsat;
+            }
+          });
+        }
+
+        // Force the Marine's signature unsat item so their Easter egg photo is guaranteed each round
         if (marine.forcedUnsat) {
           const forcedItem = allItems.find((i) => i.id === marine.forcedUnsat.itemId);
           if (forcedItem) {
             forcedItem.stateValue = forcedItem.unsatValue;
-            forcedItem.overrideType = marine.forcedUnsat.overrideType;
-            forcedItem.dialogueUnsat = marine.forcedUnsat.dialogueUnsat;
+            if (marine.forcedUnsat.overrideType) forcedItem.overrideType = marine.forcedUnsat.overrideType;
             chosen.push(forcedItem);
           }
         }
@@ -2935,10 +3410,14 @@
         }
         renderSidebar();
         updateGameHud();
-        showDialogue('SGTMAJ', `"Inspecting ${marine.name}'s room! Find every UNSAT violation and STOMP every mouse that jumps out!"`);
+        pendingNotifs.SGTMAJ = null;
+        pendingNotifs.SSGT = null;
+        updateNotifBadges();
+        showDialogue('SGTMAJ', `"Inspecting ${marine.name}'s room! Find every UNSAT violation and STOMP every mouse that jumps out!"`, { immediate: true });
       }
 
       function spawnParticles(nx, ny, kind, count = 10) {
+        if (state.particles.length > 90) state.particles.splice(0, state.particles.length - 70);
         for (let i = 0; i < count; i++) {
           const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
           const speed = 0.06 + Math.random() * 0.12;
@@ -2955,16 +3434,50 @@
         }
       }
 
+      const btnNotifSgtMaj = document.getElementById('btnNotifSgtMaj');
+      const btnNotifSSgt = document.getElementById('btnNotifSSgt');
+      const badgeSgtMaj = document.getElementById('badgeSgtMaj');
+      const badgeSSgt = document.getElementById('badgeSSgt');
+      const btnDialogueArt = document.getElementById('btnDialogueArt');
+      const dialogueArtImg = document.getElementById('dialogueArtImg');
+      const specialArtModal = document.getElementById('specialArtModal');
+      const specialArtTitle = document.getElementById('specialArtTitle');
+      const specialArtFullImg = document.getElementById('specialArtFullImg');
+      const specialArtCaption = document.getElementById('specialArtCaption');
+      const btnCloseSpecialArt = document.getElementById('btnCloseSpecialArt');
+
+      const pendingNotifs = { SGTMAJ: null, SSGT: null };
+      let activeDialogueImage = null;
+
+      function updateNotifBadges() {
+        if (badgeSgtMaj) badgeSgtMaj.classList.toggle('hidden', !pendingNotifs.SGTMAJ);
+        if (badgeSSgt) badgeSSgt.classList.toggle('hidden', !pendingNotifs.SSGT);
+      }
+
       function hideDialogue() {
         state.dialogueTimer = 0;
         dialogueBox.classList.add('opacity-0', 'translate-y-2');
         dialogueBox.classList.remove('opacity-100', 'translate-y-0');
+        dialogueBox.classList.add('pointer-events-none');
       }
 
-      function showDialogue(speaker, text) {
-        dialogueSpeaker.textContent = speaker;
+      function formatSpeakerName(sp) {
+        return sp === 'SGTMAJ' ? 'SGTMAJ Mitchell' : sp;
+      }
+
+      function renderDialogueBoxNow(speaker, text, imageSrc = null) {
+        dialogueSpeaker.textContent = formatSpeakerName(speaker);
         dialogueText.textContent = text;
-        dialogueBox.classList.remove('opacity-0', 'translate-y-2');
+        activeDialogueImage = imageSrc || null;
+        if (btnDialogueArt && dialogueArtImg) {
+          if (activeDialogueImage) {
+            dialogueArtImg.src = activeDialogueImage;
+            btnDialogueArt.classList.remove('hidden');
+          } else {
+            btnDialogueArt.classList.add('hidden');
+          }
+        }
+        dialogueBox.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
         dialogueBox.classList.add('opacity-100', 'translate-y-0');
         const spriteSrc = CHAR_SPRITES[speaker] || CHAR_SPRITES.SGTMAJ;
         if (charPortraitImg.getAttribute('src') !== spriteSrc) {
@@ -2973,7 +3486,74 @@
         charPortraitWrap.classList.remove('opacity-0', 'char-pop');
         void charPortraitWrap.offsetWidth;
         charPortraitWrap.classList.add('opacity-100', 'char-pop');
-        state.dialogueTimer = 4.5;
+        state.dialogueTimer = activeDialogueImage ? 7.5 : 5.0;
+      }
+
+      function showDialogue(speaker, text, opts = {}) {
+        const sp = speaker === 'SSGT' ? 'SSGT' : 'SGTMAJ';
+        const img = opts.image || null;
+        if (opts.immediate) {
+          renderDialogueBoxNow(sp, text, img);
+          return;
+        }
+        // Queue notification on the bottom-left icon bubble instead of popping text automatically
+        pendingNotifs[sp] = { speaker: sp, text, image: img };
+        updateNotifBadges();
+      }
+
+      function openSpeakerNotif(sp) {
+        const msg = pendingNotifs[sp];
+        if (!msg) {
+          renderDialogueBoxNow(sp, sp === 'SGTMAJ'
+            ? '"Keep moving, Staff Sergeant. Check every corner of the room and the Head!"'
+            : '"Standing by, Sergeant Major. Tap any item to inspect it."', null);
+          return;
+        }
+        pendingNotifs[sp] = null;
+        updateNotifBadges();
+        SFX.playPop(true);
+        renderDialogueBoxNow(msg.speaker, msg.text, msg.image);
+      }
+
+      if (btnNotifSgtMaj) btnNotifSgtMaj.addEventListener('click', (e) => { e.stopPropagation(); openSpeakerNotif('SGTMAJ'); });
+      if (btnNotifSSgt) btnNotifSSgt.addEventListener('click', (e) => { e.stopPropagation(); openSpeakerNotif('SSGT'); });
+      if (btnDialogueArt) {
+        btnDialogueArt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!activeDialogueImage) return;
+          specialArtTitle.textContent = `${dialogueSpeaker.textContent} · SPECIAL INSPECTION PHOTO`;
+          specialArtFullImg.src = activeDialogueImage;
+          specialArtCaption.textContent = dialogueText.textContent;
+          specialArtModal.classList.remove('hidden');
+        });
+      }
+      const specialArtHint = document.getElementById('specialArtHint');
+
+      function closeSpecialArtModal() {
+        specialArtModal.classList.add('hidden');
+        if (specialArtHint) specialArtHint.classList.add('hidden');
+        if (waitingForBriefingPhotoTap) {
+          waitingForBriefingPhotoTap = false;
+          if (preRoundLines && preRoundIndex < preRoundLines.length - 1) {
+            preRoundIndex++;
+            SFX.playPop(true);
+            renderPreRoundStep();
+          } else {
+            finishIntro();
+          }
+        }
+      }
+
+      if (btnCloseSpecialArt) {
+        btnCloseSpecialArt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeSpecialArtModal();
+        });
+      }
+      if (specialArtModal) {
+        specialArtModal.addEventListener('click', () => {
+          closeSpecialArtModal();
+        });
       }
 
       function inspectItem(item) {
@@ -2991,9 +3571,11 @@
           if (state.game.active) {
             state.game.unsatsFound++;
           }
-          // Spawn a persistent roaming mouse out of EVERY unsat area!
+          // Spawn a persistent roaming mouse out of EVERY unsat area (guarded by roundSessionId)!
           const spawnRoom = state.currentRoom;
+          const capturedRound = state.roundSessionId;
           setTimeout(() => {
+            if (state.roundSessionId !== capturedRound) return;
             SFX.playSqueak();
             spawnRat(item.x, item.y, spawnRoom);
             spawnParticles(item.x, item.y - 0.03, 'dust', 8);
@@ -3020,13 +3602,20 @@
             spawnParticles(item.x, item.y, 'sparkle', 6);
           }
         } else if (item.type === 'fridge') {
-          item.targetOpen = item.targetOpen > 0.5 ? 0 : 1;
           SFX.playPop(!isUnsat);
-          if (item.targetOpen === 1 && isUnsat) {
+          if (isUnsat && (item.overrideType === 'burrito_microwave' || item.overrideType === 'beer_fridge')) {
+            // Keep fridge door closed/normal so no tacky photo sits inside the fridge; Easter egg modal opens below!
+            item.targetOpen = 0;
             item.milkTip = 0;
-            spawnParticles(item.x + 0.02, item.y + 0.12, 'milk', 10);
-          } else if (item.targetOpen === 1) {
-            spawnParticles(item.x, item.y + 0.03, 'sparkle', 8);
+            spawnParticles(item.x, item.y - 0.08, item.overrideType === 'burrito_microwave' ? 'stink' : 'water', 10);
+          } else {
+            item.targetOpen = item.targetOpen > 0.5 ? 0 : 1;
+            if (item.targetOpen === 1 && isUnsat) {
+              item.milkTip = 0;
+              spawnParticles(item.x + 0.02, item.y + 0.12, 'milk', 10);
+            } else if (item.targetOpen === 1) {
+              spawnParticles(item.x, item.y + 0.03, 'sparkle', 8);
+            }
           }
         } else if (item.type === 'vent') {
           item.shakeTime = 0.28;
@@ -3048,6 +3637,7 @@
         } else if (item.type === 'toilet') {
           state.closeup = 'toilet';
           state.closeupSwirl = 0;
+          btnCloseupFlush.classList.remove('hidden');
           closeupControls.classList.remove('hidden');
           SFX.playPop(!isUnsat);
         } else if (item.type === 'vanity_sink') {
@@ -3087,7 +3677,15 @@
         }
 
         const line = isUnsat ? item.dialogueUnsat : item.dialogueSat;
-        if (line) showDialogue(line.speaker, line.text);
+        if (line) {
+          showDialogue(line.speaker, line.text, { image: line.image || null });
+          if (isUnsat && line.image && specialArtModal) {
+            specialArtTitle.textContent = `${formatSpeakerName(line.speaker)} · ${currentMarine ? currentMarine.name.toUpperCase() : 'INSPECTION'}`;
+            specialArtFullImg.src = line.image;
+            specialArtCaption.textContent = line.text;
+            specialArtModal.classList.remove('hidden');
+          }
+        }
         renderSidebar();
         updateGameHud();
         checkVictory();
@@ -3130,9 +3728,12 @@
           }
         }
 
-        if (state.game.active && !introActive) {
+        const modalOpen = (specialArtModal && !specialArtModal.classList.contains('hidden')) ||
+          (menuModal && !menuModal.classList.contains('hidden')) ||
+          (recordsModal && !recordsModal.classList.contains('hidden'));
+        if (state.game.active && !introActive && !modalOpen) {
           state.game.elapsed += dt;
-          }
+        }
 
         for (let i = state.splats.length - 1; i >= 0; i--) {
           state.splats[i].life -= dt;
@@ -3149,6 +3750,7 @@
         for (let i = 0; i < state.rats.length; i++) {
           const r = state.rats[i];
           r.age += dt;
+          if (r.hitFlash > 0) r.hitFlash = Math.max(0, r.hitFlash - dt);
           r.x += r.vx * dt;
           if (!r.landed) {
             r.vy += 1.45 * dt;
@@ -3170,6 +3772,30 @@
                 r.dir = r.vx >= 0 ? 1 : -1;
               }
               r.vy = (Math.random() - 0.5) * 0.18;
+            }
+            if (r.isBuff) {
+              r.teleportCd -= dt;
+              if (r.teleportCd <= 0) {
+                r.teleportCd = Math.max(1.2, 2.6 - (5 - r.hp) * 0.25);
+                if (r.room === state.currentRoom) spawnParticles(r.x, r.y, 'dust', 10);
+                r.x = 0.16 + Math.random() * 0.68;
+                r.y = 0.72 + Math.random() * 0.17;
+                if (r.room === state.currentRoom) {
+                  SFX.playZap();
+                  spawnParticles(r.x, r.y, 'sparkle', 8);
+                }
+              }
+              r.slamCd -= dt;
+              if (r.slamCd <= 0) {
+                r.slamCd = 3.2;
+                r.vy = -0.35;
+                r.landed = false;
+                if (r.room === state.currentRoom) {
+                  state.screenShake = 0.35;
+                  SFX.playStomp();
+                  spawnParticles(r.x, r.y, 'dust', 12);
+                }
+              }
             }
             // Bounce cleanly off room floor walls so mouse stays catchable!
             if (r.x < 0.12) { r.x = 0.12; r.vx = Math.abs(r.vx); r.dir = 1; }
@@ -3194,54 +3820,232 @@
       }
 
       function drawRat(r, time) {
-        const sc = W / 1000;
+        const sc = (W / 1000) * (r.isBuff ? 1.38 : 1.0);
+        const speedFreq = 28 * (r.speedMult || 1);
         ctx.save();
         ctx.translate(r.x * W, r.y * H);
         if (r.dir < 0) ctx.scale(-1, 1);
-        const bob = r.landed ? Math.abs(Math.sin(time * 28)) * 5 * sc : 0;
+        const bob = r.landed ? Math.abs(Math.sin(time * speedFreq)) * 5 * sc : 0;
         ctx.translate(0, -bob);
 
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 7 * sc;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 22 * sc, 12 * sc, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        if (!r.isBuff) {
+          // Standard barracks mouse (clean silhouette)
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 6 * sc;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 21 * sc, 11 * sc, 0, 0, Math.PI * 2);
+          ctx.stroke();
 
+          // Tail
+          ctx.strokeStyle = '#d48d8d';
+          ctx.lineWidth = 3 * sc;
+          ctx.beginPath();
+          ctx.moveTo(-19 * sc, 2 * sc);
+          ctx.quadraticCurveTo(-34 * sc, -7 * sc + Math.sin(time * 22) * 5 * sc, -42 * sc, 4 * sc);
+          ctx.stroke();
+
+          inkStroke(2.2);
+          ctx.fillStyle = '#7c7570';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 20 * sc, 10.5 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#d89a9a';
+          ctx.beginPath();
+          ctx.arc(8 * sc, -10 * sc, 5.5 * sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(14 * sc, -3 * sc, 4 * sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#221e1f';
+          ctx.beginPath();
+          ctx.arc(15.5 * sc, -3 * sc, 1.8 * sc, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#e07a7a';
+          ctx.beginPath();
+          ctx.arc(21 * sc, 0, 2.8 * sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        // === SCULPTED COMIC BUFF MOUSE (clean inked anatomy, no overlapping circles!) ===
+        const fur = r.hitFlash > 0 ? '#f87171' : '#6b635c';
+        const furShade = r.hitFlash > 0 ? '#dc2626' : '#4f4842';
+        const furLight = r.hitFlash > 0 ? '#fca5a5' : '#8a8077';
+        const stride = Math.sin(time * speedFreq) * 5 * sc;
+
+        // Whipping thick tail behind body
         ctx.strokeStyle = '#d48d8d';
-        ctx.lineWidth = 3.2 * sc;
+        ctx.lineWidth = 3.6 * sc;
         ctx.beginPath();
-        ctx.moveTo(-20 * sc, 2 * sc);
-        ctx.quadraticCurveTo(-36 * sc, -8 * sc + Math.sin(time * 22) * 5 * sc, -44 * sc, 4 * sc);
+        ctx.moveTo(-16 * sc, 6 * sc);
+        ctx.bezierCurveTo(-28 * sc, 12 * sc, -36 * sc, -8 * sc + Math.sin(time * 20) * 5 * sc, -44 * sc, -2 * sc);
         ctx.stroke();
 
-        inkStroke(2.4);
-        ctx.fillStyle = '#7c7570';
+        // Back leg (running stride)
+        inkStroke(2.2);
+        ctx.fillStyle = furShade;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 21 * sc, 11 * sc, 0, 0, Math.PI * 2);
+        ctx.moveTo(-10 * sc, 6 * sc);
+        ctx.lineTo(-14 * sc - stride * 0.6, 16 * sc);
+        ctx.lineTo(-7 * sc - stride * 0.6, 16 * sc);
+        ctx.lineTo(-4 * sc, 7 * sc);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
+        // Sculpted V-tapered muscular torso & hunched trap/back (single clean path)
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.moveTo(-17 * sc, 4 * sc);
+        ctx.quadraticCurveTo(-18 * sc, -11 * sc, -4 * sc, -15 * sc); // hunched upper traps
+        ctx.quadraticCurveTo(9 * sc, -16 * sc, 15 * sc, -7 * sc);    // broad chest
+        ctx.quadraticCurveTo(17 * sc, 4 * sc, 8 * sc, 10 * sc);      // tapered waist
+        ctx.quadraticCurveTo(-5 * sc, 12 * sc, -17 * sc, 4 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Clean green USMC PT tank top / skivvy vest across chest
+        ctx.fillStyle = '#4b5d3b';
+        ctx.beginPath();
+        ctx.moveTo(-10 * sc, -11 * sc);
+        ctx.quadraticCurveTo(2 * sc, -13 * sc, 13 * sc, -6 * sc);
+        ctx.lineTo(10 * sc, 7 * sc);
+        ctx.quadraticCurveTo(-2 * sc, 9 * sc, -12 * sc, 4 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle pec & ab definition lines (ink detail, not circles)
+        ctx.strokeStyle = '#221e1f';
+        ctx.lineWidth = 1.5 * sc;
+        ctx.beginPath();
+        ctx.moveTo(1 * sc, -4 * sc);
+        ctx.quadraticCurveTo(6 * sc, -2 * sc, 11 * sc, -4 * sc);
+        ctx.moveTo(5 * sc, -2 * sc);
+        ctx.lineTo(4 * sc, 6 * sc);
+        ctx.stroke();
+        inkStroke(2.2);
+
+        // Front leg (running stride)
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.moveTo(4 * sc, 7 * sc);
+        ctx.lineTo(8 * sc + stride * 0.7, 17 * sc);
+        ctx.lineTo(14 * sc + stride * 0.7, 17 * sc);
+        ctx.lineTo(10 * sc, 6 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Sculpted muscular arm (single unified shoulder -> bicep -> forearm -> fist contour)
+        const pump = Math.sin(time * speedFreq * 0.8) * 2 * sc;
+        ctx.fillStyle = furLight;
+        ctx.beginPath();
+        ctx.moveTo(-4 * sc, -9 * sc);
+        ctx.quadraticCurveTo(-13 * sc, -11 * sc, -15 * sc, -3 * sc);         // deltoid & upper arm
+        ctx.quadraticCurveTo(-19 * sc, -1 * sc, -18 * sc, -9 * sc - pump);   // flexed bicep peak
+        ctx.lineTo(-14 * sc, -16 * sc - pump);                               // forearm up
+        ctx.lineTo(-9 * sc, -15 * sc - pump);                                // inner forearm
+        ctx.quadraticCurveTo(-9 * sc, -7 * sc, -3 * sc, -4 * sc);            // inner elbow
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Clenched paw fist
+        ctx.fillStyle = '#d89a9a';
+        drawRoundedRect(-15 * sc, -20 * sc - pump, 7 * sc, 5.5 * sc, 2 * sc);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sculpted angular mouse head & snout
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.moveTo(6 * sc, -14 * sc);
+        ctx.quadraticCurveTo(14 * sc, -17 * sc, 21 * sc, -10 * sc);
+        ctx.lineTo(27 * sc, -5 * sc); // pointed snout
+        ctx.quadraticCurveTo(24 * sc, 0, 16 * sc, 0);
+        ctx.quadraticCurveTo(8 * sc, -1 * sc, 6 * sc, -14 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Ear
         ctx.fillStyle = '#d89a9a';
         ctx.beginPath();
-        ctx.arc(8 * sc, -10 * sc, 6 * sc, 0, Math.PI * 2);
+        ctx.ellipse(9 * sc, -16 * sc, 4.5 * sc, 6 * sc, -0.3, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
+        // Scarlet headband & fluttering tail
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath();
+        ctx.moveTo(8 * sc, -13.5 * sc);
+        ctx.lineTo(19 * sc, -11.5 * sc);
+        ctx.lineTo(18 * sc, -8.5 * sc);
+        ctx.lineTo(7 * sc, -10.5 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(7 * sc, -12 * sc);
+        ctx.lineTo(0, -15 * sc + Math.sin(time * 22) * 2.5 * sc);
+        ctx.lineTo(2 * sc, -10 * sc + Math.sin(time * 22) * 2 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Fierce eye + furrowed brow + nose
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(14 * sc, -3 * sc, 4.5 * sc, 0, Math.PI * 2);
+        ctx.ellipse(17 * sc, -7.5 * sc, 3.2 * sc, 2.5 * sc, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#221e1f';
+        ctx.fillStyle = '#dc2626';
         ctx.beginPath();
-        ctx.arc(15.5 * sc, -3 * sc, 1.8 * sc, 0, Math.PI * 2);
+        ctx.arc(18 * sc, -7.5 * sc, 1.5 * sc, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#221e1f';
+        ctx.lineWidth = 2.4 * sc;
+        ctx.beginPath();
+        ctx.moveTo(13 * sc, -10.5 * sc);
+        ctx.lineTo(20.5 * sc, -8.5 * sc);
+        ctx.stroke();
 
+        // Pink nose
         ctx.fillStyle = '#e07a7a';
         ctx.beginPath();
-        ctx.arc(22 * sc, 0, 3 * sc, 0, Math.PI * 2);
+        ctx.arc(27 * sc, -5 * sc, 2.5 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
+
+        // Floating HP bar above Buff Mouse
+        const bsc = W / 1000;
+        const bw = 48 * bsc;
+        const bh = 7 * bsc;
+        const bx = r.x * W - bw / 2;
+        const by = r.y * H - 36 * bsc;
+        ctx.save();
+        ctx.fillStyle = '#1c1917';
+        drawRoundedRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 3 * bsc);
+        ctx.fill();
+        ctx.fillStyle = r.hp > 2 ? '#f59e0b' : '#ef4444';
+        drawRoundedRect(bx, by, bw * (r.hp / r.maxHp), bh, 2 * bsc);
+        ctx.fill();
+        ctx.fillStyle = '#fffaf0';
+        ctx.font = `700 ${Math.round(10 * bsc)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`BUFF ${r.hp}/${r.maxHp}`, r.x * W, by - 4 * bsc);
         ctx.restore();
       }
 
@@ -3254,6 +4058,10 @@
 
         ctx.save();
         ctx.scale(dpr, dpr);
+        if (state.screenShake > 0) {
+          state.screenShake = Math.max(0, state.screenShake - dt);
+          ctx.translate((Math.random() - 0.5) * 10 * state.screenShake, (Math.random() - 0.5) * 10 * state.screenShake);
+        }
         ctx.clearRect(0, 0, W, H);
 
         // 1. Background Room Shell
@@ -3265,9 +4073,11 @@
           ctx.fillRect(0, 0, W, H);
         }
 
-        // 2. Render Modular Interactive Items sorted by zIndex
-        const sorted = [...getActiveItems()].sort((a, b) => a.zIndex - b.zIndex);
-        for (const item of sorted) {
+
+        // 2. Render Modular Interactive Items (pre-sorted by zIndex for zero per-frame allocation)
+        const activeItems = getActiveItems();
+        for (let idx = 0; idx < activeItems.length; idx++) {
+          const item = activeItems[idx];
           const cx = item.x * W;
           const cy = item.y * H;
           const pw = item.w * W;
@@ -3415,7 +4225,7 @@
           ctx.font = `700 ${Math.round(18 * sc)}px 'Patrick Hand', sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('STOMP!', px, py - 24 * sc - p * 18 * sc);
+          ctx.fillText(sp.label || 'STOMP!', px, py - 24 * sc - p * 18 * sc);
           ctx.restore();
         }
 
@@ -3526,8 +4336,8 @@
           ctx.fillRect(0, 0, W, H);
 
           // 4:3 comic inspection frame matching the generated close-up illustration
-          const fh = H * 0.84;
-          const fw = Math.min(W * 0.72, fh * (4 / 3));
+          const fh = H * 0.90;
+          const fw = Math.min(W * 0.86, fh * (4 / 3));
           const fx = cx - fw / 2;
           const fy = cy - fh / 2;
 
@@ -3749,8 +4559,9 @@
       }
 
       function hitTest(nx, ny) {
-        const topDown = [...getActiveItems()].sort((a, b) => b.zIndex - a.zIndex);
-        for (const item of topDown) {
+        const items = getActiveItems();
+        for (let idx = items.length - 1; idx >= 0; idx--) {
+          const item = items[idx];
           if (
             nx >= item.x - item.w / 2 &&
             nx <= item.x + item.w / 2 &&
@@ -3769,7 +4580,7 @@
           if (r.room !== state.currentRoom) continue;
           const dx = nx - r.x;
           const dy = (ny - r.y) * (9 / 16);
-          if (Math.hypot(dx, dy) < 0.048) return r;
+          if (Math.hypot(dx, dy) < (r.isBuff ? 0.068 : 0.048)) return r;
         }
         return null;
       }
@@ -3881,6 +4692,7 @@
       }
 
       function applyPreset(kind) {
+        state.roundSessionId++;
         ['main_room', 'bathroom'].forEach((rk) => {
           state.rooms[rk].filter((i) => !i.isPortal).forEach((item) => {
             item.inspected = false;
@@ -3941,6 +4753,7 @@
             text: isLocker ? '"Footlocker locked and aligned."' : '"Boots brushed and lined up dress right dress."'
           }
         });
+        sortRoomItems();
         SFX.playPop(true);
         renderSidebar();
       }
@@ -3980,6 +4793,7 @@
 
       btnMute.addEventListener('click', () => {
         SFX.muted = !SFX.muted;
+        if (SFX.muted) BGM.stop(); else BGM.start();
         btnMute.textContent = SFX.muted ? '🔇' : '🔊';
       });
 
@@ -3993,6 +4807,7 @@
 
       document.getElementById('btnResetLayout').addEventListener('click', () => {
         state.rooms = createDefaultRooms();
+        sortRoomItems();
         state.spawnCounter = 1;
         renderSidebar();
       });
@@ -4060,7 +4875,7 @@
       // =========================================================================
       // Voice-over ready: set `audio: 'audio/line1.mp3'` (or a data URI) on any line to play your own recording!
       const INTRO_LINES = [
-        { speaker: 'SSGT', audio: null, text: '"Good morning, SgtMaj! The rooms are ready for inspection."' },
+        { speaker: 'SSGT', audio: null, text: '"Good morning, SgtMaj Mitchell! The rooms are ready for inspection."' },
         { speaker: 'SGTMAJ', audio: null, text: '"Copy that. There\'s nothing more important than maintaining basic Marine Corps standards. I can almost smell the NJPs from here!"' },
         { speaker: 'SSGT', audio: null, text: '"I believe that\'s just the black mold, SgtMaj."' },
         { speaker: 'SGTMAJ', audio: null, text: '"We\'ll have the Marines scrub the barracks ceilings once we\'re done here. That should fix it."' },
@@ -4096,7 +4911,7 @@
 
       function renderIntroStep() {
         const line = INTRO_LINES[introIndex];
-        introSpeaker.textContent = line.speaker;
+        introSpeaker.textContent = formatSpeakerName(line.speaker);
         introText.textContent = line.text;
         playIntroVoice(line.audio);
         introStepCount.textContent = `${introIndex + 1} / ${INTRO_LINES.length}`;
@@ -4112,6 +4927,11 @@
       function startIntro() {
         introIndex = 0;
         introActive = true;
+        preRoundLines = null;
+        preRoundCallback = null;
+        briefingPhotoPending = null;
+        waitingForBriefingPhotoTap = false;
+        if (specialArtModal) specialArtModal.classList.add('hidden');
         state.closeup = null;
         closeupControls.classList.add('hidden');
         introOverlay.classList.remove('hidden');
@@ -4120,6 +4940,9 @@
 
       function finishIntro() {
         introActive = false;
+        briefingPhotoPending = null;
+        waitingForBriefingPhotoTap = false;
+        if (specialArtModal) specialArtModal.classList.add('hidden');
         if (activeVoiceAudio) { activeVoiceAudio.pause(); activeVoiceAudio = null; }
         SFX.playDoor();
         introOverlay.classList.add('hidden');
@@ -4135,7 +4958,24 @@
 
       function advanceIntro() {
         if (!introActive) return;
+        if (waitingForBriefingPhotoTap) {
+          closeSpecialArtModal();
+          return;
+        }
         if (preRoundLines) {
+          // After the first Next on Sgt Black, pop up her off-base photo largely filling the screen
+          if (preRoundIndex === 0 && briefingPhotoPending && specialArtModal) {
+            const imgSrc = briefingPhotoPending;
+            briefingPhotoPending = null;
+            waitingForBriefingPhotoTap = true;
+            SFX.playPop(true);
+            specialArtTitle.textContent = 'SGT BLACK · LIVES OFF BASE';
+            specialArtFullImg.src = imgSrc;
+            specialArtCaption.textContent = 'Sgt Black relaxing off base while Field Day happens in the barracks.';
+            if (specialArtHint) specialArtHint.classList.remove('hidden');
+            specialArtModal.classList.remove('hidden');
+            return;
+          }
           if (preRoundIndex < preRoundLines.length - 1) {
             preRoundIndex++;
             SFX.playPop(preRoundIndex % 2 === 0);
@@ -4159,9 +4999,16 @@
       btnReplayIntro.addEventListener('click', startIntro);
 
       window.addEventListener('keydown', (e) => {
-        if (introActive && (e.code === 'Space' || e.code === 'Enter')) {
-          e.preventDefault();
-          advanceIntro();
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (waitingForBriefingPhotoTap || (specialArtModal && !specialArtModal.classList.contains('hidden'))) {
+            e.preventDefault();
+            closeSpecialArtModal();
+            return;
+          }
+          if (introActive) {
+            e.preventDefault();
+            advanceIntro();
+          }
         }
       });
 
@@ -4215,7 +5062,7 @@
         const tips = [
           'Polishing linoleum deck...',
           'Hiding 3 unsat violations...',
-          'Briefing SgtMaj on NJP quotas...',
+          'Briefing SgtMaj Mitchell on NJP quotas...',
           'Releasing barracks mice...',
           'Standing by for Field Day!'
         ];
